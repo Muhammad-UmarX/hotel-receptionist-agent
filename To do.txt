@@ -1,0 +1,11 @@
+Connect python to SQL +
+Test it
+define database functions
+test database functions
+define agent state
+define workflow
+implement tool calling logic
+test everything
+
+Additions:
+implement fast API
