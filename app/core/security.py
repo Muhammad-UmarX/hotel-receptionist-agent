@@ -265,7 +265,7 @@ async def get_current_actor(
     )
 
 
-async def get_staff_actor(actor: Actor = None) -> Actor:
+async def get_staff_actor(actor: Actor | None = None) -> Actor:
     """
     Dependency that ensures the actor has staff-level access.
     Chain after get_current_actor.

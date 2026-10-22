@@ -6,9 +6,9 @@ Booking repository — data-access layer for BOOKING table.
 from __future__ import annotations
 
 from datetime import date
-from typing import Sequence
+from typing import Any, Sequence, cast
 
-from sqlalchemy import select, and_, update
+from sqlalchemy import CursorResult, and_, select, update
 from sqlalchemy.orm import joinedload
 
 from app.db.models.booking import Booking
@@ -140,6 +140,21 @@ class BookingRepository(BaseRepository[Booking]):
         )
         return self._session.scalars(stmt).all()
 
+    def get_active_bookings_for_room(
+        self, room_id: int, start_date: date, end_date: date
+    ) -> Sequence[Booking]:
+        """Find active bookings for a room overlapping [start_date, end_date)."""
+        stmt = (
+            select(Booking)
+            .where(
+                Booking.RoomId == room_id,
+                Booking.Status.in_([BookingStatus.RESERVED, BookingStatus.CHECKED_IN]),
+                Booking.CheckIn < end_date,
+                Booking.CheckOut > start_date,
+            )
+        )
+        return self._session.scalars(stmt).all()
+
     def get_for_update(self, booking_id: int) -> Booking | None:
         """
         Fetch a booking with a FOR UPDATE row lock.
@@ -165,7 +180,7 @@ class BookingRepository(BaseRepository[Booking]):
             )
             .values(version=expected_version + 1)
         )
-        result = self._session.execute(stmt)
+        result = cast(CursorResult[Any], self._session.execute(stmt))
         if result.rowcount == 0:
             return False
         booking.version = expected_version + 1

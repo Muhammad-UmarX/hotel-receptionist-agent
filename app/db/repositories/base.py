@@ -65,6 +65,9 @@ class BaseRepository(Generic[ModelT]):
         self._session.flush()  # Assigns auto-increment PK
         return entity
 
+    # Alias for convenience and backward compatibility
+    create = add
+
     def delete(self, entity: ModelT) -> None:
         """Mark an entity for deletion (DELETE on flush/commit)."""
         self._session.delete(entity)

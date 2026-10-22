@@ -77,12 +77,12 @@ class Settings(BaseSettings):
     # Must be False in production.
     dev_auth_enabled: bool = Field(default=False)
 
-    @field_validator("dev_auth_enabled")
-    @classmethod
-    def _block_dev_auth_in_production(cls, v: bool, info: object) -> bool:
-        # We can't easily access other fields in validator at class level,
-        # but we validate this at startup in main.py
-        return v
+    # @field_validator("dev_auth_enabled")
+    # @classmethod
+    # def _block_dev_auth_in_production(cls, v: bool, info: object) -> bool:
+    #     # We can't easily access other fields in validator at class level,
+    #     # but we validate this at startup in main.py
+    #     return v
 
     # ── API ────────────────────────────────────────────────────────────────────
     cors_origins: list[str] | str = Field(default_factory=list)

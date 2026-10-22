@@ -78,6 +78,11 @@ class RoomRepository(BaseRepository[Room]):
         stmt = stmt.order_by(Room.RoomType, Room.BasePrice, Room.RoomNo)
         return self._session.scalars(stmt).all()
 
+    def is_room_available(self, room_id: int, check_in: date, check_out: date) -> bool:
+        """Check if a specific room is available for the given date range."""
+        available = self.get_available_rooms(check_in, check_out)
+        return any(r.RoomId == room_id for r in available)
+
     def get_occupancy_summary(self) -> dict[str, int]:
         """
         Return a summary of room counts by status.
