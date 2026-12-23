@@ -5,11 +5,13 @@ Availability and Room Search Service.
 Handles date-range availability checks, capacity filtering, and stay price quotations.
 Enforces half-open interval semantics: [checkin, checkout).
 """
+
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import date
 from decimal import Decimal
-from typing import Sequence
+
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import RoomNotFoundError
@@ -148,3 +150,50 @@ class AvailabilityService:
             cleaning_count=counts.get(RoomStatus.CLEANING.value, 0),
             maintenance_count=counts.get(RoomStatus.MAINTENANCE.value, 0),
         )
+
+    def find_cheapest_available_room(
+        self,
+        check_in: date,
+        check_out: date,
+        room_type: RoomType | str | None = None,
+        guests: int | None = None,
+    ) -> RoomRateQuoteDTO | None:
+        """Return the lowest-priced available room quote for the requested stay, or None."""
+        quotes = self.search_available_rooms(
+            check_in=check_in,
+            check_out=check_out,
+            room_type=room_type,
+            guests=guests,
+        )
+        if not quotes:
+            return None
+        return min(quotes, key=lambda q: q.total_estimated_cost)
+
+    def list_room_types(self) -> list[dict[str, object]]:
+        """Summarize room categories with capacities, nightly price ranges, and counts."""
+        all_rooms = self._room_repo.get_all(limit=200)
+        grouped: dict[RoomType, list[Room]] = {}
+        for room in all_rooms:
+            grouped.setdefault(room.RoomType, []).append(room)
+
+        summaries: list[dict[str, object]] = []
+        for rtype in RoomType:
+            rooms_in_cat = grouped.get(rtype, [])
+            if not rooms_in_cat:
+                continue
+            prices = [Decimal(str(r.BasePrice)) for r in rooms_in_cat]
+            capacities = [r.Capacity for r in rooms_in_cat]
+            available_now = sum(1 for r in rooms_in_cat if r.Status == RoomStatus.AVAILABLE)
+            summaries.append(
+                {
+                    "room_type": rtype.value,
+                    "total_rooms": len(rooms_in_cat),
+                    "available_now": available_now,
+                    "min_capacity": min(capacities),
+                    "max_capacity": max(capacities),
+                    "min_base_price": str(min(prices)),
+                    "max_base_price": str(max(prices)),
+                    "currency": "HKD",
+                }
+            )
+        return summaries

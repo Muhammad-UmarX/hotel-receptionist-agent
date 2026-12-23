@@ -13,6 +13,7 @@ Design:
     in prompts or route docstrings.
   - Passwords are never stored or logged by this module.
 """
+
 from __future__ import annotations
 
 import time
@@ -23,7 +24,7 @@ import jwt
 from fastapi import Header, HTTPException, Request, status
 
 from app.core.config import get_settings
-from app.core.exceptions import AuthenticationError, AuthorizationError
+from app.core.exceptions import AuthenticationError
 from app.domain.enums import ActorRole
 
 _settings = get_settings()
@@ -32,6 +33,7 @@ _settings = get_settings()
 # ─────────────────────────────────────────────────────────────────────────────
 # Actor model — the trusted identity carried through the request
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 @dataclass(frozen=True)
 class Actor:
@@ -47,6 +49,7 @@ class Actor:
         staff_id:    Set for RECEPTIONIST/MANAGER actors; links to STAFF.StaffId.
         raw_claims:  Full JWT claims (for debugging, never logged in production).
     """
+
     actor_id: str
     role: ActorRole
     name: str = ""
@@ -82,6 +85,7 @@ class Actor:
 # ─────────────────────────────────────────────────────────────────────────────
 # JWT helpers
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 def create_access_token(
     actor_id: str,
@@ -167,6 +171,7 @@ def verify_token(token: str) -> Actor:
 # Development-mode actor parsing (X-Dev-Actor header)
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 def _parse_dev_actor(header_value: str) -> Actor:
     """
     Parse an X-Dev-Actor header value in format: "<role>[:<id>]".
@@ -205,6 +210,7 @@ def _parse_dev_actor(header_value: str) -> Actor:
 # ─────────────────────────────────────────────────────────────────────────────
 # FastAPI dependency
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 async def get_current_actor(
     request: Request,

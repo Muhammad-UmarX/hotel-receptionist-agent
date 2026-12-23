@@ -10,12 +10,13 @@ Table layout (as defined in 00_schema.sql):
   Email      VARCHAR(120) NULL
   Created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 """
+
 from __future__ import annotations
 
 from datetime import datetime
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
-from sqlalchemy import BigInteger, String, TIMESTAMP, func
+from sqlalchemy import TIMESTAMP, BigInteger, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.models.base import Base
@@ -31,10 +32,8 @@ class Customer(Base):
         "CustomerId", BigInteger, primary_key=True, autoincrement=True
     )
     FullName: Mapped[str] = mapped_column("FullName", String(120), nullable=False)
-    Phone: Mapped[str] = mapped_column(
-        "Phone", String(30), nullable=False, unique=True, index=True
-    )
-    Email: Mapped[Optional[str]] = mapped_column("Email", String(120), nullable=True)
+    Phone: Mapped[str] = mapped_column("Phone", String(30), nullable=False, unique=True, index=True)
+    Email: Mapped[str | None] = mapped_column("Email", String(120), nullable=True)
     Created_at: Mapped[datetime] = mapped_column(
         "Created_at",
         TIMESTAMP,
@@ -43,7 +42,7 @@ class Customer(Base):
     )
 
     # Relationships
-    bookings: Mapped[list["Booking"]] = relationship(
+    bookings: Mapped[list[Booking]] = relationship(
         "Booking", back_populates="customer", lazy="select"
     )
 

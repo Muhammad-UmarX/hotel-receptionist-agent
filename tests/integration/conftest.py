@@ -4,27 +4,29 @@ tests/integration/conftest.py
 Shared fixtures for integration tests that run against the live hotel_hk DB.
 Each test uses a session that is ROLLED BACK after the test — no persistent changes.
 """
+
 from __future__ import annotations
 
 import os
 
 import pytest
-from sqlalchemy import create_engine, text
-from sqlalchemy.orm import Session, sessionmaker
 
 # Override settings for integration tests — use the real dev database
 # (tests are wrapped in transactions that get rolled back)
 from dotenv import dotenv_values
+from sqlalchemy import create_engine, text
+from sqlalchemy.orm import Session
 
 os.environ["APP_ENV"] = "development"
 env_vals = dotenv_values()
 for k in ["DB_HOST", "DB_PORT", "DB_USERNAME", "DB_PASS", "DB_NAME"]:
-    if k in env_vals and env_vals[k] is not None:
-        os.environ[k] = env_vals[k]
+    val = env_vals.get(k)
+    if val is not None:
+        os.environ[k] = val
 
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key")
 
-from app.core.config import get_settings
+from app.core.config import get_settings  # noqa: E402
 
 get_settings.cache_clear()
 

@@ -5,6 +5,7 @@ Unit tests for Slice 3 services (HotelInfoService, AvailabilityService, GuestSer
 Tests use mocked or isolated mock repositories to verify business logic, validations,
 quotation pricing, and error handling with zero database side effects.
 """
+
 from __future__ import annotations
 
 from datetime import date, timedelta
@@ -31,10 +32,10 @@ from app.services.availability import AvailabilityService
 from app.services.guests import GuestService
 from app.services.hotel_info import HotelInfoService
 
-
 # ─────────────────────────────────────────────────────────────────────────────
 # TestHotelInfoService
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 class TestHotelInfoService:
     @pytest.fixture()
@@ -137,6 +138,7 @@ class TestHotelInfoService:
 # ─────────────────────────────────────────────────────────────────────────────
 # TestAvailabilityService
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 class TestAvailabilityService:
     @pytest.fixture()
@@ -298,6 +300,7 @@ class TestAvailabilityService:
 # TestGuestService
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 class TestGuestService:
     @pytest.fixture()
     def mock_customer_repo(self):
@@ -310,7 +313,9 @@ class TestGuestService:
         )
         repo.get_by_phone.side_effect = lambda p: existing if p == "+852-9876-5432" else None
         repo.get_by_id.side_effect = lambda cid: existing if cid == 10 else None
-        repo.search_by_name.side_effect = lambda q, limit=20: [existing] if "alice" in q.lower() else []
+        repo.search_by_name.side_effect = lambda q, limit=20: (
+            [existing] if "alice" in q.lower() else []
+        )
         return repo
 
     @pytest.fixture()
@@ -439,8 +444,8 @@ class TestGuestService:
             FullName="Charlie",
             Phone="+852-1111-2222",
         )
-        mock_customer_repo.get_by_phone.side_effect = (
-            lambda p: other_customer if p == "+852-1111-2222" else None
+        mock_customer_repo.get_by_phone.side_effect = lambda p: (
+            other_customer if p == "+852-1111-2222" else None
         )
 
         with pytest.raises(DuplicateGuestError):

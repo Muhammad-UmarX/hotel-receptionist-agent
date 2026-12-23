@@ -3,10 +3,12 @@ app/schemas/room.py
 ───────────────────
 Pydantic schemas and DTOs for rooms, availability search, and rate quotes.
 """
+
 from __future__ import annotations
 
 from datetime import date
 from decimal import Decimal
+
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.domain.enums import RoomStatus, RoomType
@@ -18,9 +20,13 @@ class RoomDTO(BaseModel):
     room_id: int = Field(..., validation_alias="RoomId", description="Unique room database ID")
     room_no: str = Field(..., validation_alias="RoomNo", description="Room door number, e.g. 101")
     room_type: RoomType = Field(..., validation_alias="RoomType", description="Room classification")
-    base_price: Decimal = Field(..., validation_alias="BasePrice", description="Nightly base rate before taxes")
+    base_price: Decimal = Field(
+        ..., validation_alias="BasePrice", description="Nightly base rate before taxes"
+    )
     capacity: int = Field(..., validation_alias="Capacity", description="Maximum guest occupancy")
-    status: RoomStatus = Field(..., validation_alias="Status", description="Current operational status")
+    status: RoomStatus = Field(
+        ..., validation_alias="Status", description="Current operational status"
+    )
 
 
 class RoomRateQuoteDTO(BaseModel):
@@ -28,6 +34,7 @@ class RoomRateQuoteDTO(BaseModel):
     Quotation for a specific room over requested dates.
     Carries explicit flag distinguishing quotations from confirmed reservations.
     """
+
     model_config = ConfigDict(from_attributes=True)
 
     is_quotation: bool = Field(default=True, description="Always True for pre-booking quotes")

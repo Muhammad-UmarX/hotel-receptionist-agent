@@ -8,6 +8,7 @@ Override via Settings or dependency injection in tests.
 
 All monetary values are represented as Python Decimal.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -25,8 +26,9 @@ class CancellationPolicy:
         cancellation_fee_percent: Fee as a percentage of total price (0-100).
         non_refundable_statuses: Booking statuses that cannot be cancelled at all.
     """
+
     free_cancellation_hours: int = 24
-    cancellation_fee_percent: Decimal = Decimal("0")   # free within window
+    cancellation_fee_percent: Decimal = Decimal("0")  # free within window
     late_cancellation_fee_percent: Decimal = Decimal("50")  # 50% fee after window
 
     def get_fee_percent(self, hours_until_checkin: float) -> Decimal:
@@ -49,7 +51,8 @@ class CheckInOutPolicy:
         max_early_checkin_hours: How many hours early a guest can check in.
         max_late_checkout_hours: How many hours late a guest can check out.
     """
-    checkin_time: time = field(default_factory=lambda: time(14, 0))   # 14:00
+
+    checkin_time: time = field(default_factory=lambda: time(14, 0))  # 14:00
     checkout_time: time = field(default_factory=lambda: time(12, 0))  # 12:00
     early_checkin_allowed: bool = True
     late_checkout_allowed: bool = True
@@ -63,6 +66,7 @@ class OccupancyPolicy:
     Rules governing guest counts per room category.
     Defaults align with the existing ROOM.Capacity column values.
     """
+
     max_guests_standard: int = 2
     max_guests_deluxe: int = 2
     max_guests_suite: int = 4
@@ -80,7 +84,8 @@ class PricingPolicy:
         minimum_stay_nights: Minimum nights that must be booked.
         maximum_stay_nights: Maximum nights that can be booked at once.
     """
-    tax_rate_percent: Decimal = Decimal("10")   # 10% tax
+
+    tax_rate_percent: Decimal = Decimal("10")  # 10% tax
     minimum_stay_nights: int = 1
     maximum_stay_nights: int = 30
 
@@ -94,9 +99,7 @@ class PricingPolicy:
             (subtotal, tax_amount, total) — all as Decimal.
         """
         subtotal = base_price_per_night * nights
-        tax_amount = (subtotal * self.tax_rate_percent / Decimal("100")).quantize(
-            Decimal("0.01")
-        )
+        tax_amount = (subtotal * self.tax_rate_percent / Decimal("100")).quantize(Decimal("0.01"))
         total = subtotal + tax_amount
         return subtotal, tax_amount, total
 
@@ -110,6 +113,7 @@ class ApprovalPolicy:
     Category B: Low-impact — auto for staff, confirm for guests.
     Category C: High-impact — always require explicit confirmation.
     """
+
     # Category C operations always require approval regardless of role
     category_c_requires_approval: bool = True
     # Category B requires approval from guests (not staff)
@@ -123,6 +127,7 @@ class HotelPolicies:
     """
     Aggregated hotel policies — single point of access for all policy domains.
     """
+
     cancellation: CancellationPolicy = field(default_factory=CancellationPolicy)
     checkin_checkout: CheckInOutPolicy = field(default_factory=CheckInOutPolicy)
     occupancy: OccupancyPolicy = field(default_factory=OccupancyPolicy)

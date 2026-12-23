@@ -9,9 +9,11 @@ Design:
   - Never creates or commits its own session — the caller controls the transaction.
   - Uses parameterized queries only (via SQLAlchemy ORM).
 """
+
 from __future__ import annotations
 
-from typing import Any, Generic, Sequence, TypeVar
+from collections.abc import Sequence
+from typing import Generic, TypeVar
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session

@@ -3,10 +3,12 @@ app/db/repositories/booking.py
 ───────────────────────────────
 Booking repository — data-access layer for BOOKING table.
 """
+
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import date
-from typing import Any, Sequence, cast
+from typing import Any, cast
 
 from sqlalchemy import CursorResult, and_, select, update
 from sqlalchemy.orm import joinedload
@@ -19,9 +21,28 @@ from app.domain.enums import BookingStatus
 class BookingRepository(BaseRepository[Booking]):
     model_class = Booking
 
+    def get_all(
+        self,
+        offset: int = 0,
+        limit: int = 500,
+    ) -> Sequence[Booking]:
+        """Fetch bookings with customer and room eagerly loaded, newest first."""
+        stmt = (
+            select(Booking)
+            .options(joinedload(Booking.customer), joinedload(Booking.room))
+            .order_by(Booking.BookingId.desc())
+            .offset(offset)
+            .limit(limit)
+        )
+        return self._session.scalars(stmt).unique().all()
+
     def get_by_ref(self, booking_ref: str) -> Booking | None:
         """Find a booking by its human-readable reference (HK-YYYYMM-XXXXX)."""
-        stmt = select(Booking).where(Booking.BookingRef == booking_ref)
+        stmt = (
+            select(Booking)
+            .options(joinedload(Booking.customer), joinedload(Booking.room))
+            .where(Booking.BookingRef == booking_ref)
+        )
         return self._session.scalars(stmt).first()
 
     def get_by_idempotency_key(self, key: str) -> Booking | None:
@@ -42,33 +63,35 @@ class BookingRepository(BaseRepository[Booking]):
         self,
         customer_id: int,
         offset: int = 0,
-        limit: int = 50,
+        limit: int = 100,
     ) -> Sequence[Booking]:
         """List bookings for a specific customer, most recent first."""
         stmt = (
             select(Booking)
+            .options(joinedload(Booking.customer), joinedload(Booking.room))
             .where(Booking.CustomerId == customer_id)
-            .order_by(Booking.Created_at.desc())
+            .order_by(Booking.BookingId.desc())
             .offset(offset)
             .limit(limit)
         )
-        return self._session.scalars(stmt).all()
+        return self._session.scalars(stmt).unique().all()
 
     def list_by_status(
         self,
         status: BookingStatus,
         offset: int = 0,
-        limit: int = 50,
+        limit: int = 200,
     ) -> Sequence[Booking]:
         """List bookings with a specific status."""
         stmt = (
             select(Booking)
+            .options(joinedload(Booking.customer), joinedload(Booking.room))
             .where(Booking.Status == status)
-            .order_by(Booking.Created_at.desc())
+            .order_by(Booking.BookingId.desc())
             .offset(offset)
             .limit(limit)
         )
-        return self._session.scalars(stmt).all()
+        return self._session.scalars(stmt).unique().all()
 
     def list_arrivals_by_date(self, target_date: date) -> Sequence[Booking]:
         """List bookings with check-in on the given date (expected arrivals)."""
@@ -133,25 +156,23 @@ class BookingRepository(BaseRepository[Booking]):
 
         stmt = (
             select(Booking)
+            .options(joinedload(Booking.customer), joinedload(Booking.room))
             .where(and_(*conditions))
             .order_by(Booking.CheckIn)
             .offset(offset)
             .limit(limit)
         )
-        return self._session.scalars(stmt).all()
+        return self._session.scalars(stmt).unique().all()
 
     def get_active_bookings_for_room(
         self, room_id: int, start_date: date, end_date: date
     ) -> Sequence[Booking]:
         """Find active bookings for a room overlapping [start_date, end_date)."""
-        stmt = (
-            select(Booking)
-            .where(
-                Booking.RoomId == room_id,
-                Booking.Status.in_([BookingStatus.RESERVED, BookingStatus.CHECKED_IN]),
-                Booking.CheckIn < end_date,
-                Booking.CheckOut > start_date,
-            )
+        stmt = select(Booking).where(
+            Booking.RoomId == room_id,
+            Booking.Status.in_([BookingStatus.RESERVED, BookingStatus.CHECKED_IN]),
+            Booking.CheckIn < end_date,
+            Booking.CheckOut > start_date,
         )
         return self._session.scalars(stmt).all()
 
@@ -160,11 +181,7 @@ class BookingRepository(BaseRepository[Booking]):
         Fetch a booking with a FOR UPDATE row lock.
         Used for modifications and status transitions.
         """
-        stmt = (
-            select(Booking)
-            .where(Booking.BookingId == booking_id)
-            .with_for_update()
-        )
+        stmt = select(Booking).where(Booking.BookingId == booking_id).with_for_update()
         return self._session.scalars(stmt).first()
 
     def update_version(self, booking: Booking, expected_version: int) -> bool:

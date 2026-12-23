@@ -4,13 +4,15 @@ app/db/models/payment.py
 ORM model mapping to the PAYMENT table in hotel_hk.
 One-to-one with BOOKING (enforced by UNIQUE KEY on BookingId).
 """
+
 from __future__ import annotations
 
 from datetime import datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
-from sqlalchemy import BigInteger, DATETIME, DECIMAL, Enum as SAEnum, ForeignKey, func
+from sqlalchemy import DATETIME, DECIMAL, BigInteger, ForeignKey, func
+from sqlalchemy import Enum as SAEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.models.base import Base
@@ -56,9 +58,7 @@ class Payment(Base):
     )
 
     # Relationships
-    booking: Mapped["Booking"] = relationship(
-        "Booking", back_populates="payment", lazy="select"
-    )
+    booking: Mapped[Booking] = relationship("Booking", back_populates="payment", lazy="select")
 
     def __repr__(self) -> str:
         return (

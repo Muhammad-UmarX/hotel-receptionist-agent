@@ -6,13 +6,15 @@ These are the single source of truth for allowed status/type values;
 they are used in ORM models, Pydantic schemas, business rules, and tests.
 Never hard-code raw strings where an enum value is expected.
 """
-import enum
 
+import enum
 
 # ── Room ──────────────────────────────────────────────────────────────────────
 
+
 class RoomType(str, enum.Enum):
     """Physical room category, determines capacity range and base price tier."""
+
     STANDARD = "STANDARD"
     DELUXE = "DELUXE"
     SUITE = "SUITE"
@@ -30,6 +32,7 @@ class RoomStatus(str, enum.Enum):
         AVAILABLE  → MAINTENANCE  (taken out of service)
         MAINTENANCE → AVAILABLE   (returned to service)
     """
+
     AVAILABLE = "AVAILABLE"
     OCCUPIED = "OCCUPIED"
     DIRTY = "DIRTY"
@@ -44,6 +47,7 @@ class RoomStatus(str, enum.Enum):
 
 # ── Booking ───────────────────────────────────────────────────────────────────
 
+
 class BookingStatus(str, enum.Enum):
     """
     Lifecycle status of a reservation.
@@ -54,6 +58,7 @@ class BookingStatus(str, enum.Enum):
         CHECKED_IN → CHECKED_OUT  (checkout)
         CHECKED_IN → CANCELLED    (exceptional — manager only)
     """
+
     RESERVED = "RESERVED"
     CHECKED_IN = "CHECKED_IN"
     CHECKED_OUT = "CHECKED_OUT"
@@ -70,6 +75,7 @@ class BookingStatus(str, enum.Enum):
 
 # ── Payment ───────────────────────────────────────────────────────────────────
 
+
 class PaymentMethod(str, enum.Enum):
     CASH = "CASH"
     CARD = "CARD"
@@ -84,6 +90,7 @@ class PaymentStatus(str, enum.Enum):
 
 # ── Staff ─────────────────────────────────────────────────────────────────────
 
+
 class StaffRole(str, enum.Enum):
     HOUSEKEEPING = "HOUSEKEEPING"
     SUPERVISOR = "SUPERVISOR"
@@ -92,11 +99,12 @@ class StaffRole(str, enum.Enum):
 
 # ── Cleaning Task ─────────────────────────────────────────────────────────────
 
+
 class CleaningTaskType(str, enum.Enum):
-    TURNOVER = "TURNOVER"     # Full turnover after checkout
-    DAILY = "DAILY"           # Daily service for staying guests
-    DEEP = "DEEP"             # Deep clean
-    INSPECTION = "INSPECTION" # Quality inspection
+    TURNOVER = "TURNOVER"  # Full turnover after checkout
+    DAILY = "DAILY"  # Daily service for staying guests
+    DEEP = "DEEP"  # Deep clean
+    INSPECTION = "INSPECTION"  # Quality inspection
 
 
 class CleaningTaskStatus(str, enum.Enum):
@@ -105,6 +113,7 @@ class CleaningTaskStatus(str, enum.Enum):
         PENDING → ASSIGNED → IN_PROGRESS → DONE
         Any state → CANCELLED
     """
+
     PENDING = "PENDING"
     ASSIGNED = "ASSIGNED"
     IN_PROGRESS = "IN_PROGRESS"
@@ -120,12 +129,14 @@ class TaskPriority(str, enum.Enum):
 
 # ── Maintenance Request ───────────────────────────────────────────────────────
 
+
 class MaintenanceStatus(str, enum.Enum):
     """
     Transitions:
         OPEN → IN_PROGRESS → DONE
         Any active state → CANCELLED
     """
+
     OPEN = "OPEN"
     IN_PROGRESS = "IN_PROGRESS"
     DONE = "DONE"
@@ -134,8 +145,10 @@ class MaintenanceStatus(str, enum.Enum):
 
 # ── Actor Roles (authorization) ────────────────────────────────────────────────
 
+
 class ActorRole(str, enum.Enum):
     """Application-level roles for authorization decisions."""
+
     GUEST = "guest"
     RECEPTIONIST = "receptionist"
     MANAGER = "manager"
@@ -152,10 +165,12 @@ class ActorRole(str, enum.Enum):
 
 # ── Approval / Workflow ────────────────────────────────────────────────────────
 
+
 class ApprovalCategory(str, enum.Enum):
     """Determines whether an operation needs a confirmation step."""
-    READ_ONLY = "A"    # Auto-execute
-    LOW_IMPACT = "B"   # Auto for staff, confirm for guest
+
+    READ_ONLY = "A"  # Auto-execute
+    LOW_IMPACT = "B"  # Auto for staff, confirm for guest
     HIGH_IMPACT = "C"  # Always requires explicit confirmation
 
 

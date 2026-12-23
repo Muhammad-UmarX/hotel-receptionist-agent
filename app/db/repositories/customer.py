@@ -3,9 +3,10 @@ app/db/repositories/customer.py
 ───────────────────────────────
 Customer repository — data-access layer for CUSTOMER table.
 """
+
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 
 from sqlalchemy import select
 
@@ -28,9 +29,5 @@ class CustomerRepository(BaseRepository[Customer]):
 
     def search_by_name(self, name: str, limit: int = 20) -> Sequence[Customer]:
         """Case-insensitive name search using LIKE."""
-        stmt = (
-            select(Customer)
-            .where(Customer.FullName.ilike(f"%{name}%"))
-            .limit(limit)
-        )
+        stmt = select(Customer).where(Customer.FullName.ilike(f"%{name}%")).limit(limit)
         return self._session.scalars(stmt).all()

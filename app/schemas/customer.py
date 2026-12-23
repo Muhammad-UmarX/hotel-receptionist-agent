@@ -3,6 +3,7 @@ app/schemas/customer.py
 ───────────────────────
 Pydantic schemas and DTOs for guest / customer management.
 """
+
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -14,7 +15,9 @@ class CustomerDTO(BaseModel):
     customer_id: int = Field(..., validation_alias="CustomerId", description="Unique customer ID")
     full_name: str = Field(..., validation_alias="FullName", description="Guest full name")
     phone: str = Field(..., validation_alias="Phone", description="Guest primary phone number")
-    email: str | None = Field(default=None, validation_alias="Email", description="Guest email address")
+    email: str | None = Field(
+        default=None, validation_alias="Email", description="Guest email address"
+    )
 
 
 class CustomerCreateDTO(BaseModel):

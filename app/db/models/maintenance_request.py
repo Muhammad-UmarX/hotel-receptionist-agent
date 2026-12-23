@@ -3,12 +3,14 @@ app/db/models/maintenance_request.py
 ─────────────────────────────────────
 ORM model mapping to the MAINTENANCE_REQUEST table in hotel_hk.
 """
+
 from __future__ import annotations
 
 from datetime import datetime
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
-from sqlalchemy import BigInteger, DATETIME, Enum as SAEnum, ForeignKey, Index, String, func
+from sqlalchemy import DATETIME, BigInteger, ForeignKey, Index, String, func
+from sqlalchemy import Enum as SAEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.models.base import Base
@@ -20,9 +22,7 @@ if TYPE_CHECKING:
 
 class MaintenanceRequest(Base):
     __tablename__ = "MAINTENANCE_REQUEST"
-    __table_args__ = (
-        Index("ix_mr_room_status", "RoomId", "Status"),
-    )
+    __table_args__ = (Index("ix_mr_room_status", "RoomId", "Status"),)
 
     RequestId: Mapped[int] = mapped_column(
         "RequestId", BigInteger, primary_key=True, autoincrement=True
@@ -43,12 +43,10 @@ class MaintenanceRequest(Base):
     Created_at: Mapped[datetime] = mapped_column(
         "Created_at", DATETIME, nullable=False, server_default=func.now()
     )
-    Note: Mapped[Optional[str]] = mapped_column("Note", String(255), nullable=True)
+    Note: Mapped[str | None] = mapped_column("Note", String(255), nullable=True)
 
     # Relationships
-    room: Mapped["Room"] = relationship(
-        "Room", back_populates="maintenance_requests", lazy="select"
-    )
+    room: Mapped[Room] = relationship("Room", back_populates="maintenance_requests", lazy="select")
 
     def __repr__(self) -> str:
         return (

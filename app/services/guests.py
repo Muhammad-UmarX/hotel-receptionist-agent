@@ -5,6 +5,7 @@ Guest / Customer Management Service.
 Handles guest lookup, deduplication by phone number, registration, and profile updates.
 Validates contact details against strict domain phone/email rules.
 """
+
 from __future__ import annotations
 
 from sqlalchemy.orm import Session

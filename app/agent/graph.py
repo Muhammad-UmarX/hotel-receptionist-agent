@@ -4,25 +4,26 @@ app/agent/graph.py
 LangGraph workflow for the Hotel Receptionist AI Agent.
 Orchestrates reasoning, tool execution, safety boundaries, and human confirmation workflows.
 """
+
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
-from typing import Any, Callable, Sequence
-from sqlalchemy.orm import Session
+from collections.abc import Sequence
+from datetime import UTC, datetime
+from typing import Any
 
 from langchain_core.language_models.chat_models import BaseChatModel
-from langchain_core.messages import AIMessage, BaseMessage, SystemMessage, ToolMessage
+from langchain_core.messages import AIMessage, SystemMessage, ToolMessage
 from langchain_core.tools import BaseTool
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
+from sqlalchemy.orm import Session
 
 from app.agent.models import get_chat_model
 from app.agent.prompts import build_system_message
 from app.agent.state import AgentState, PendingApproval
 from app.agent.tools import HotelServices, create_hotel_tools
-from app.core.security import Actor
 from app.domain.enums import ActorRole, ApprovalCategory, ApprovalStatus
 
 # High-impact operations requiring explicit confirmation for guests
@@ -33,6 +34,35 @@ CATEGORY_C_TOOLS = {
     "check_in_guest",
     "check_out_guest",
     "update_room_status",
+    "update_guest_profile",
+    "record_payment",
+    "refund_payment",
+    "update_cleaning_task",
+    "update_maintenance_request",
+}
+
+# Staff-only operational, financial, and administrative tools (blocked for GUEST actors)
+STAFF_ONLY_TOOLS = {
+    "check_in_guest",
+    "check_out_guest",
+    "get_daily_arrivals",
+    "get_daily_departures",
+    "get_overdue_checkouts",
+    "list_checked_in_guests",
+    "update_room_status",
+    "list_pending_cleaning_tasks",
+    "update_cleaning_task",
+    "list_open_maintenance_requests",
+    "update_maintenance_request",
+    "get_operational_summary",
+    "get_revenue_report",
+    "list_unpaid_bookings",
+    "record_payment",
+    "refund_payment",
+    "list_staff",
+    "get_staff_tasks",
+    "list_reservations_by_date_range",
+    "search_guests",
 }
 
 
@@ -57,9 +87,11 @@ def create_receptionist_graph(
 
     tool_map = {t.name: t for t in tools}
 
-    # 2. Resolve model
+    # 2. Resolve model (pre-bind full toolset for staff and guest-only toolset for guests)
     chat_model = model or get_chat_model()
-    model_with_tools = chat_model.bind_tools(tools)
+    guest_tools = [t for t in tools if t.name not in STAFF_ONLY_TOOLS]
+    staff_model_with_tools = chat_model.bind_tools(tools)
+    guest_model_with_tools = chat_model.bind_tools(guest_tools)
 
     # 3. Define Graph Nodes
 
@@ -73,7 +105,12 @@ def create_receptionist_graph(
             system_prompt = build_system_message(actor)
             messages = [SystemMessage(content=system_prompt)] + messages
 
-        response = model_with_tools.invoke(messages)
+        active_model = (
+            guest_model_with_tools
+            if actor is not None and actor.role == ActorRole.GUEST
+            else staff_model_with_tools
+        )
+        response = active_model.invoke(messages)
         return {"messages": [response]}
 
     def approval_and_routing(state: AgentState) -> str:
@@ -136,7 +173,7 @@ def create_receptionist_graph(
             "description": desc,
             "status": ApprovalStatus.PENDING,
             "requested_by": actor.actor_id if actor else "guest",
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": datetime.now(UTC).isoformat(),
         }
 
         confirmation_prompt = (
@@ -160,10 +197,28 @@ def create_receptionist_graph(
             return {}
         tool_outputs: list[ToolMessage] = []
 
+        actor = state.get("actor")
+
         for call in last_message.tool_calls:
             t_name = call["name"]
             t_args = call.get("args", {})
             call_id = call.get("id", str(uuid.uuid4()))
+
+            # Enforce deterministic role-based access control for staff-only tools
+            if (
+                actor is not None
+                and actor.role == ActorRole.GUEST
+                and t_name in STAFF_ONLY_TOOLS
+            ):
+                content = str(
+                    {
+                        "success": False,
+                        "error": f"Authorization denied: '{t_name}' requires hotel staff privileges.",
+                        "error_code": "AUTHORIZATION_DENIED",
+                    }
+                )
+                tool_outputs.append(ToolMessage(content=content, tool_call_id=call_id))
+                continue
 
             tool_instance = tool_map.get(t_name)
             if tool_instance is None:
@@ -184,7 +239,7 @@ def create_receptionist_graph(
         }
 
     # 4. Construct State Graph
-    workflow = StateGraph(AgentState)
+    workflow = StateGraph(AgentState)  # type: ignore[arg-type]
 
     workflow.add_node("agent", call_model)
     workflow.add_node("request_approval", request_approval_node)

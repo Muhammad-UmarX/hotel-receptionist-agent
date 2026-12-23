@@ -13,9 +13,10 @@ Unit tests for Slice 5:
       * Staff role operational bypass
       * Checkpointer thread conversation continuity
 """
+
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from unittest.mock import MagicMock
 
@@ -26,7 +27,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from app.agent.graph import create_receptionist_graph
 from app.agent.models import DeterministicFakeChatModel, get_chat_model
 from app.agent.prompts import build_system_message
-from app.agent.state import AgentState, PendingApproval
+from app.agent.state import PendingApproval
 from app.agent.tools import HotelServices, create_hotel_tools
 from app.core.security import Actor
 from app.domain.enums import (
@@ -48,18 +49,18 @@ from app.schemas.booking import (
     CheckOutResultDTO,
 )
 from app.schemas.customer import CustomerDTO
-from app.schemas.hotel_info import HotelPoliciesDTO, HotelProfileDTO
+from app.schemas.hotel_info import HotelProfileDTO
 from app.schemas.operations import (
     CleaningTaskDTO,
     DailyOperationalReportDTO,
     MaintenanceRequestDTO,
 )
-from app.schemas.room import OccupancySummaryDTO, RoomDTO, RoomRateQuoteDTO
-
+from app.schemas.room import OccupancySummaryDTO, RoomRateQuoteDTO
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Fixtures
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 @pytest.fixture()
 def mock_services():
@@ -83,6 +84,7 @@ def tools(mock_services):
 # ─────────────────────────────────────────────────────────────────────────────
 # 1. Tools Unit Tests
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 class TestAgentTools:
     def test_get_hotel_faq_tool(self, mock_services, tools):
@@ -128,12 +130,14 @@ class TestAgentTools:
         )
         mock_services.availability.search_available_rooms.return_value = [quote]
         tool_fn = next(t for t in tools if t.name == "search_room_availability")
-        res = tool_fn.invoke({
-            "check_in": "2026-11-01",
-            "check_out": "2026-11-03",
-            "room_type": "STANDARD",
-            "guest_count": 2,
-        })
+        res = tool_fn.invoke(
+            {
+                "check_in": "2026-11-01",
+                "check_out": "2026-11-03",
+                "room_type": "STANDARD",
+                "guest_count": 2,
+            }
+        )
         assert res["success"] is True
         assert len(res["data"]) == 1
         assert res["data"][0]["room_no"] == "101"
@@ -147,11 +151,13 @@ class TestAgentTools:
         )
         mock_services.guests.create_or_get_guest.return_value = guest
         tool_fn = next(t for t in tools if t.name == "create_or_get_guest")
-        res = tool_fn.invoke({
-            "full_name": "Bruce Lee",
-            "phone": "+852-9000-1111",
-            "email": "bruce@hk.com",
-        })
+        res = tool_fn.invoke(
+            {
+                "full_name": "Bruce Lee",
+                "phone": "+852-9000-1111",
+                "email": "bruce@hk.com",
+            }
+        )
         assert res["success"] is True
         assert res["data"]["customer_id"] == 10
 
@@ -167,13 +173,15 @@ class TestAgentTools:
         )
         mock_services.reservations.create_reservation.return_value = booking
         tool_fn = next(t for t in tools if t.name == "create_reservation")
-        res = tool_fn.invoke({
-            "customer_id": 1,
-            "room_id": 2,
-            "check_in": "2026-11-01",
-            "check_out": "2026-11-04",
-            "guest_count": 2,
-        })
+        res = tool_fn.invoke(
+            {
+                "customer_id": 1,
+                "room_id": 2,
+                "check_in": "2026-11-01",
+                "check_out": "2026-11-04",
+                "guest_count": 2,
+            }
+        )
         assert res["success"] is True
         assert res["data"]["booking_ref"] == "HK-202611-ABC12"
 
@@ -185,7 +193,7 @@ class TestAgentTools:
             cancellation_fee_percent=Decimal("0.00"),
             cancellation_fee=Decimal("0.00"),
             refund_amount=Decimal("1760.00"),
-            cancelled_at=datetime.now(timezone.utc),
+            cancelled_at=datetime.now(UTC),
         )
         mock_services.reservations.cancel_reservation.return_value = cancel_dto
         tool_fn = next(t for t in tools if t.name == "cancel_reservation")
@@ -199,7 +207,7 @@ class TestAgentTools:
             booking_ref="HK-202611-REF10",
             room_id=3,
             room_no="201",
-            checked_in_at=datetime.now(timezone.utc),
+            checked_in_at=datetime.now(UTC),
             status=BookingStatus.CHECKED_IN,
         )
         mock_services.checkin_out.check_in.return_value = checkin_dto
@@ -214,7 +222,7 @@ class TestAgentTools:
             booking_ref="HK-202611-REF10",
             room_id=3,
             room_no="201",
-            checked_out_at=datetime.now(timezone.utc),
+            checked_out_at=datetime.now(UTC),
             status=BookingStatus.CHECKED_OUT,
             room_status=RoomStatus.DIRTY,
         )
@@ -280,6 +288,7 @@ class TestAgentTools:
 # 2. Prompts & Models
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 class TestPromptsAndModels:
     def test_build_system_message_guest(self):
         actor = Actor(actor_id="guest_1", role=ActorRole.GUEST, customer_id=42)
@@ -309,9 +318,12 @@ class TestPromptsAndModels:
 # 3. LangGraph Workflow Execution
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 class TestReceptionistGraph:
     def test_direct_conversation_without_tools(self, tools):
-        model = DeterministicFakeChatModel(messages=["Welcome to Grand Hotel! How can I help you today?"])
+        model = DeterministicFakeChatModel(
+            messages=["Welcome to Grand Hotel! How can I help you today?"]
+        )
         checkpointer = MemorySaver()
         graph = create_receptionist_graph(model=model, tools=tools, checkpointer=checkpointer)
 
@@ -327,18 +339,24 @@ class TestReceptionistGraph:
         assert "Welcome to Grand Hotel" in last_msg.content
 
     def test_category_a_auto_executing_tool(self, mock_services, tools):
-        mock_services.hotel_info.format_faq_response.return_value = "Free Wi-Fi is GrandHotel_Guest with password Welcome2024!"
+        mock_services.hotel_info.format_faq_response.return_value = (
+            "Free Wi-Fi is GrandHotel_Guest with password Welcome2024!"
+        )
 
         tool_call = AIMessage(
             content="",
-            tool_calls=[{
-                "name": "get_hotel_faq",
-                "args": {"topic": "wifi"},
-                "id": "call_wifi_1",
-                "type": "tool_call",
-            }],
+            tool_calls=[
+                {
+                    "name": "get_hotel_faq",
+                    "args": {"topic": "wifi"},
+                    "id": "call_wifi_1",
+                    "type": "tool_call",
+                }
+            ],
         )
-        final_answer = AIMessage(content="Our Wi-Fi is GrandHotel_Guest and the password is Welcome2024!")
+        final_answer = AIMessage(
+            content="Our Wi-Fi is GrandHotel_Guest and the password is Welcome2024!"
+        )
 
         model = DeterministicFakeChatModel(messages=[tool_call, final_answer])
         graph = create_receptionist_graph(model=model, tools=tools)
@@ -351,25 +369,30 @@ class TestReceptionistGraph:
         output = graph.invoke(initial_state, config=config)
 
         # Check that tool was called and model produced grounded answer
-        assert any(isinstance(m, ToolMessage) and m.tool_call_id == "call_wifi_1" for m in output["messages"])
+        assert any(
+            isinstance(m, ToolMessage) and m.tool_call_id == "call_wifi_1"
+            for m in output["messages"]
+        )
         last_msg = output["messages"][-1]
         assert "Welcome2024!" in last_msg.content
 
     def test_category_c_requires_approval_for_guest(self, tools):
         tool_call = AIMessage(
             content="",
-            tool_calls=[{
-                "name": "create_reservation",
-                "args": {
-                    "customer_id": 1,
-                    "room_id": 2,
-                    "check_in": "2026-11-01",
-                    "check_out": "2026-11-03",
-                    "guest_count": 2,
-                },
-                "id": "call_book_1",
-                "type": "tool_call",
-            }],
+            tool_calls=[
+                {
+                    "name": "create_reservation",
+                    "args": {
+                        "customer_id": 1,
+                        "room_id": 2,
+                        "check_in": "2026-11-01",
+                        "check_out": "2026-11-03",
+                        "guest_count": 2,
+                    },
+                    "id": "call_book_1",
+                    "type": "tool_call",
+                }
+            ],
         )
         model = DeterministicFakeChatModel(messages=[tool_call])
         graph = create_receptionist_graph(model=model, tools=tools)
@@ -404,20 +427,24 @@ class TestReceptionistGraph:
 
         tool_call = AIMessage(
             content="",
-            tool_calls=[{
-                "name": "create_reservation",
-                "args": {
-                    "customer_id": 1,
-                    "room_id": 2,
-                    "check_in": "2026-11-01",
-                    "check_out": "2026-11-03",
-                    "guest_count": 2,
-                },
-                "id": "call_book_2",
-                "type": "tool_call",
-            }],
+            tool_calls=[
+                {
+                    "name": "create_reservation",
+                    "args": {
+                        "customer_id": 1,
+                        "room_id": 2,
+                        "check_in": "2026-11-01",
+                        "check_out": "2026-11-03",
+                        "guest_count": 2,
+                    },
+                    "id": "call_book_2",
+                    "type": "tool_call",
+                }
+            ],
         )
-        confirmed_response = AIMessage(content="Your booking is confirmed! Reference: HK-202611-TESTOK")
+        confirmed_response = AIMessage(
+            content="Your booking is confirmed! Reference: HK-202611-TESTOK"
+        )
 
         model = DeterministicFakeChatModel(messages=[tool_call, confirmed_response])
         graph = create_receptionist_graph(model=model, tools=tools)
@@ -432,7 +459,7 @@ class TestReceptionistGraph:
             "description": "Create reservation",
             "status": ApprovalStatus.APPROVED,
             "requested_by": "guest_1",
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": datetime.now(UTC).isoformat(),
         }
 
         state_with_approval = {
@@ -454,19 +481,21 @@ class TestReceptionistGraph:
             booking_ref="HK-202611-STAFF45",
             room_id=3,
             room_no="105",
-            checked_in_at=datetime.now(timezone.utc),
+            checked_in_at=datetime.now(UTC),
             status=BookingStatus.CHECKED_IN,
         )
         mock_services.checkin_out.check_in.return_value = checkin_dto
 
         tool_call = AIMessage(
             content="",
-            tool_calls=[{
-                "name": "check_in_guest",
-                "args": {"booking_id": 45},
-                "id": "call_staff_checkin",
-                "type": "tool_call",
-            }],
+            tool_calls=[
+                {
+                    "name": "check_in_guest",
+                    "args": {"booking_id": 45},
+                    "id": "call_staff_checkin",
+                    "type": "tool_call",
+                }
+            ],
         )
         final_answer = AIMessage(content="Guest has been checked in to Room 105.")
 
@@ -474,9 +503,7 @@ class TestReceptionistGraph:
         graph = create_receptionist_graph(model=model, tools=tools)
 
         # Caller is staff RECEPTIONIST
-        receptionist_actor = Actor(
-            actor_id="staff_42", role=ActorRole.RECEPTIONIST, staff_id=42
-        )
+        receptionist_actor = Actor(actor_id="staff_42", role=ActorRole.RECEPTIONIST, staff_id=42)
         initial_state = {
             "messages": [HumanMessage(content="Check in booking 45")],
             "actor": receptionist_actor,
@@ -486,15 +513,20 @@ class TestReceptionistGraph:
 
         # Tool executed immediately without pause
         assert output.get("pending_approval") is None
-        assert any(isinstance(m, ToolMessage) and m.tool_call_id == "call_staff_checkin" for m in output["messages"])
+        assert any(
+            isinstance(m, ToolMessage) and m.tool_call_id == "call_staff_checkin"
+            for m in output["messages"]
+        )
         last_msg = output["messages"][-1]
         assert "Room 105" in last_msg.content
 
     def test_memory_saver_conversation_continuity(self, tools):
-        model = DeterministicFakeChatModel(messages=[
-            "Hello! I am your receptionist.",
-            "Certainly, your name has been noted.",
-        ])
+        model = DeterministicFakeChatModel(
+            messages=[
+                "Hello! I am your receptionist.",
+                "Certainly, your name has been noted.",
+            ]
+        )
         checkpointer = MemorySaver()
         graph = create_receptionist_graph(model=model, tools=tools, checkpointer=checkpointer)
 
@@ -502,7 +534,10 @@ class TestReceptionistGraph:
 
         # Turn 1
         out1 = graph.invoke(
-            {"messages": [HumanMessage(content="Hello")], "actor": Actor(actor_id="g1", role=ActorRole.GUEST)},
+            {
+                "messages": [HumanMessage(content="Hello")],
+                "actor": Actor(actor_id="g1", role=ActorRole.GUEST),
+            },
             config=thread_config,
         )
         assert len(out1["messages"]) >= 2

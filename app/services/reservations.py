@@ -4,11 +4,12 @@ app/services/reservations.py
 Reservation management service handling booking creation, lookups, modifications,
 cancellations, and concurrency/idempotency controls.
 """
+
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from collections.abc import Sequence
+from datetime import UTC, date, datetime
 from decimal import Decimal
-from typing import Sequence
 
 from app.core.exceptions import (
     BookingNotFoundError,
@@ -28,7 +29,6 @@ from app.domain.enums import BookingStatus, RoomStatus
 from app.domain.policies import DEFAULT_POLICIES, HotelPolicies
 from app.domain.rules import (
     calculate_booking_price,
-    calculate_nights,
     generate_booking_ref,
     validate_booking_dates,
     validate_booking_status_transition,
@@ -74,7 +74,10 @@ class ReservationService:
                     return BookingDTO.model_validate(existing)
                 raise IdempotentDuplicateError(
                     message="Idempotency key already used with different booking details",
-                    details={"existing_booking_id": existing.BookingId, "key": data.idempotency_key},
+                    details={
+                        "existing_booking_id": existing.BookingId,
+                        "key": data.idempotency_key,
+                    },
                 )
 
         # 2. Validate Customer
@@ -133,7 +136,9 @@ class ReservationService:
 
     def get_reservation(self, booking_id: int) -> BookingDTO:
         """Fetch a single booking by ID with eagerly loaded relations."""
-        booking = self._booking_repo.get_with_relations(booking_id) or self._booking_repo.get_by_id(booking_id)
+        booking = self._booking_repo.get_with_relations(booking_id) or self._booking_repo.get_by_id(
+            booking_id
+        )
         if booking is None:
             raise BookingNotFoundError(
                 message=f"Booking with ID {booking_id} does not exist",
@@ -195,9 +200,9 @@ class ReservationService:
 
         # Calculate cancellation fee based on hours until check-in
         checkin_dt = datetime.combine(
-            booking.CheckIn, self._policies.checkin_checkout.checkin_time, tzinfo=timezone.utc
+            booking.CheckIn, self._policies.checkin_checkout.checkin_time, tzinfo=UTC
         )
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         hours_until_checkin = (checkin_dt - now).total_seconds() / 3600.0
         fee_percent = self._policies.cancellation.get_fee_percent(hours_until_checkin)
 
@@ -301,3 +306,70 @@ class ReservationService:
             booking.Notes = data.notes
 
         return BookingDTO.model_validate(booking)
+
+    def search_reservations(self, query: str, limit: int = 20) -> list[BookingDTO]:
+        """Search reservations by booking reference, customer/guest ID, phone, or guest name."""
+        cleaned = query.strip()
+        if not cleaned:
+            return []
+
+        # 1. Exact booking ref match
+        by_ref = self._booking_repo.get_by_ref(cleaned)
+        if by_ref is not None:
+            return [BookingDTO.model_validate(by_ref)]
+
+        # 2. Match numeric IDs such as "5", "#5", "Guest #5", or "Customer #5"
+        import re
+
+        id_match = re.fullmatch(r"(?:guest|customer|id)?\s*#?(\d+)", cleaned, flags=re.IGNORECASE)
+        if id_match:
+            cid = int(id_match.group(1))
+            by_customer = self._booking_repo.list_by_customer(cid, limit=limit)
+            if by_customer:
+                return [BookingDTO.model_validate(b) for b in by_customer]
+
+        # 3. Match customer by phone or name, then collect their bookings
+        matched_customers = []
+        by_phone = self._customer_repo.get_by_phone(cleaned)
+        if by_phone is not None:
+            matched_customers.append(by_phone)
+        else:
+            matched_customers.extend(self._customer_repo.search_by_name(cleaned, limit=10))
+
+        results: list[BookingDTO] = []
+        seen_ids: set[int] = set()
+        for customer in matched_customers:
+            for b in self._booking_repo.list_by_customer(customer.CustomerId, limit=limit):
+                if b.BookingId not in seen_ids:
+                    seen_ids.add(b.BookingId)
+                    results.append(BookingDTO.model_validate(b))
+                    if len(results) >= limit:
+                        return results
+        return results
+
+    def list_checked_in_bookings(self, limit: int = 100) -> Sequence[BookingDTO]:
+        """Return all currently checked-in bookings."""
+        bookings = self._booking_repo.list_by_status(BookingStatus.CHECKED_IN, limit=limit)
+        return [BookingDTO.model_validate(b) for b in bookings]
+
+    def get_guest_stay_summary(self, customer_id: int) -> dict[str, object]:
+        """Return booking counts and previous completed stays for a guest."""
+        customer = self._customer_repo.get_by_id(customer_id)
+        if customer is None:
+            raise CustomerNotFoundError(
+                message=f"Customer with ID {customer_id} does not exist",
+                details={"customer_id": customer_id},
+            )
+        bookings = self._booking_repo.list_by_customer(customer_id, limit=200)
+        return {
+            "customer_id": customer_id,
+            "full_name": customer.FullName,
+            "total_bookings": len(bookings),
+            "previous_completed_stays": sum(
+                1 for b in bookings if b.Status == BookingStatus.CHECKED_OUT
+            ),
+            "active_bookings": sum(1 for b in bookings if b.Status.is_active),
+            "cancelled_bookings": sum(
+                1 for b in bookings if b.Status == BookingStatus.CANCELLED
+            ),
+        }

@@ -4,6 +4,7 @@ tests/unit/test_rules.py
 Unit tests for app.domain.rules — pure business logic.
 No database, no LLM, no external services.
 """
+
 from __future__ import annotations
 
 from datetime import date, timedelta
@@ -43,10 +44,10 @@ from app.domain.rules import (
     validate_room_status_transition,
 )
 
-
 # ─────────────────────────────────────────────────────────────────────────────
 # Date validation
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 class TestValidateBookingDates:
     """Tests for validate_booking_dates()."""
@@ -106,6 +107,7 @@ class TestCalculateNights:
 # Occupancy
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 class TestValidateOccupancy:
     """Tests for validate_occupancy()."""
 
@@ -131,6 +133,7 @@ class TestValidateOccupancy:
 # ─────────────────────────────────────────────────────────────────────────────
 # Pricing
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 class TestCalculateBookingPrice:
     """Tests for calculate_booking_price() — all Decimal arithmetic."""
@@ -183,9 +186,7 @@ class TestCalculateBookingPrice:
         assert result.total == Decimal("1074.99")
 
     def test_result_types_are_decimal(self) -> None:
-        result = calculate_booking_price(
-            Decimal("100.00"), date(2026, 1, 1), date(2026, 1, 2)
-        )
+        result = calculate_booking_price(Decimal("100.00"), date(2026, 1, 1), date(2026, 1, 2))
         assert isinstance(result.subtotal, Decimal)
         assert isinstance(result.tax_amount, Decimal)
         assert isinstance(result.total, Decimal)
@@ -194,6 +195,7 @@ class TestCalculateBookingPrice:
 # ─────────────────────────────────────────────────────────────────────────────
 # Booking reference
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 class TestGenerateBookingRef:
     """Tests for generate_booking_ref()."""
@@ -217,6 +219,7 @@ class TestGenerateBookingRef:
 # ─────────────────────────────────────────────────────────────────────────────
 # Status transitions — Booking
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 class TestBookingStatusTransition:
     """Tests for validate_booking_status_transition()."""
@@ -254,6 +257,7 @@ class TestBookingStatusTransition:
 # Status transitions — Room
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 class TestRoomStatusTransition:
     """Tests for validate_room_status_transition()."""
 
@@ -288,6 +292,7 @@ class TestRoomStatusTransition:
 # Status transitions — CleaningTask
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 class TestCleaningTaskTransition:
     @pytest.mark.parametrize(
         "current,new",
@@ -303,9 +308,7 @@ class TestCleaningTaskTransition:
 
     def test_done_is_terminal(self) -> None:
         with pytest.raises(InvalidStatusTransitionError):
-            validate_cleaning_task_transition(
-                CleaningTaskStatus.DONE, CleaningTaskStatus.PENDING
-            )
+            validate_cleaning_task_transition(CleaningTaskStatus.DONE, CleaningTaskStatus.PENDING)
 
     def test_cancelled_is_terminal(self) -> None:
         with pytest.raises(InvalidStatusTransitionError):
@@ -317,6 +320,7 @@ class TestCleaningTaskTransition:
 # ─────────────────────────────────────────────────────────────────────────────
 # Status transitions — Maintenance
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 class TestMaintenanceTransition:
     def test_open_to_in_progress(self) -> None:
@@ -333,6 +337,7 @@ class TestMaintenanceTransition:
 # ─────────────────────────────────────────────────────────────────────────────
 # Guest validation
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 class TestGuestValidation:
     """Tests for validate_phone() and validate_email()."""
@@ -371,6 +376,7 @@ class TestGuestValidation:
 # Check-in / Check-out eligibility
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 class TestCheckinEligibility:
     def test_reserved_on_checkin_date(self) -> None:
         """RESERVED booking on its check-in date should be eligible."""
@@ -391,9 +397,7 @@ class TestCheckinEligibility:
         """Cannot check in after the checkout date has passed."""
         past = date.today() - timedelta(days=5)
         with pytest.raises(CheckinNotEligibleError):
-            assert_checkin_eligible(
-                BookingStatus.RESERVED, past, date.today() - timedelta(days=1)
-            )
+            assert_checkin_eligible(BookingStatus.RESERVED, past, date.today() - timedelta(days=1))
 
 
 class TestCheckoutEligibility:
@@ -412,6 +416,7 @@ class TestCheckoutEligibility:
 # ─────────────────────────────────────────────────────────────────────────────
 # Enum properties
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 class TestEnumProperties:
     def test_booking_is_active(self) -> None:
@@ -435,6 +440,7 @@ class TestEnumProperties:
 # ─────────────────────────────────────────────────────────────────────────────
 # Policies
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 class TestPolicies:
     def test_cancellation_fee_within_window(self) -> None:

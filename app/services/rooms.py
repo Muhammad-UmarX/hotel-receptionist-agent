@@ -3,9 +3,10 @@ app/services/rooms.py
 ─────────────────────
 Room management service for physical inventory, status transitions, and room inspections.
 """
+
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 
 from app.core.exceptions import RoomNotFoundError
 from app.db.repositories.booking import BookingRepository

@@ -1,0 +1,177 @@
+/* Theme tokens for Grand Hotel HK PMS (Dark & Light modes inspired by Reference UI) */
+
+:root,
+[data-theme="dark"] {
+  --bg-canvas: #17181c;
+  --bg-surface: #212328;
+  --bg-elevated: #2a2d34;
+  --bg-subtle: #323640;
+
+  --border-subtle: #323640;
+  --border-strong: #4b5262;
+
+  --text-primary: #f3f4f6;
+  --text-secondary: #cbd5e1;
+  --text-muted: #9ca3af;
+
+  /* Travl crimson accent & forest emerald banners */
+  --accent-primary: #d0263a;
+  --accent-primary-hover: #b01e30;
+  --accent-primary-fg: #ffffff;
+  --accent-soft-bg: #33181c;
+  --accent-soft-text: #fca5a5;
+
+  --emerald-card-bg: #135846;
+  --emerald-card-fg: #ffffff;
+
+  /* Tinted KPI Cards (Screenshot 1 palette adapted for Dark mode, WCAG AA >= 9.4:1) */
+  --kpi-cyan-bg: #0f2a32;
+  --kpi-cyan-border: #155e75;
+  --kpi-cyan-ink: #67e8f9;
+  --kpi-cyan-tile: #0e7490;
+
+  --kpi-green-bg: #10281b;
+  --kpi-green-border: #166534;
+  --kpi-green-ink: #86efac;
+  --kpi-green-tile: #15803d;
+
+  --kpi-pink-bg: #2e1322;
+  --kpi-pink-border: #831843;
+  --kpi-pink-ink: #f9a8d4;
+  --kpi-pink-tile: #be185d;
+
+  --kpi-amber-bg: #2c2410;
+  --kpi-amber-border: #854d0e;
+  --kpi-amber-ink: #fde68a;
+  --kpi-amber-tile: #a16207;
+
+  /* Chart & Schedule Accent Colors (WCAG AA >= 5.8:1 on #212328) */
+  --chart-checkin: #4ade80;
+  --chart-checkout: #fb7185;
+  --chart-reserved: #fbbf24;
+  --chart-completed: #60a5fa;
+
+  /* Semantic Status Pairs */
+  --status-available-bg: #122b22;
+  --status-available-text: #4ade80;
+  --status-available-border: #1f5742;
+
+  --status-occupied-bg: #16243a;
+  --status-occupied-text: #60a5fa;
+  --status-occupied-border: #264573;
+
+  --status-reserved-bg: #2c2312;
+  --status-reserved-text: #fbbf24;
+  --status-reserved-border: #63491a;
+
+  --status-dirty-bg: #2e161b;
+  --status-dirty-text: #fb7185;
+  --status-dirty-border: #692634;
+
+  --status-cleaning-bg: #2c2312;
+  --status-cleaning-text: #fbbf24;
+  --status-cleaning-border: #63491a;
+
+  --status-maintenance-bg: #2a2d34;
+  --status-maintenance-text: #cbd5e1;
+  --status-maintenance-border: #4b5262;
+
+  --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.28);
+  --shadow-overlay: -8px 0 28px rgba(0, 0, 0, 0.55);
+}
+
+[data-theme="light"] {
+  --bg-canvas: #f4f5f7;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f8fafc;
+  --bg-subtle: #e2e8f0;
+
+  --border-subtle: #dde3ea;
+  --border-strong: #64748b;
+
+  --text-primary: #111827;
+  --text-secondary: #374151;
+  --text-muted: #4b5563;
+
+  --accent-primary: #d0263a;
+  --accent-primary-hover: #a3162b;
+  --accent-primary-fg: #ffffff;
+  --accent-soft-bg: #fde6e8;
+  --accent-soft-text: #a3162b;
+
+  --emerald-card-bg: #135846;
+  --emerald-card-fg: #ffffff;
+
+  /* Tinted KPI Cards (Screenshot 1 pastel cyan, mint green, rose pink, warm gold) */
+  --kpi-cyan-bg: #e1f5f9;
+  --kpi-cyan-border: #7dd3fc;
+  --kpi-cyan-ink: #0b4a5c;
+  --kpi-cyan-tile: #0e7490;
+
+  --kpi-green-bg: #e3f7ea;
+  --kpi-green-border: #86efac;
+  --kpi-green-ink: #14532d;
+  --kpi-green-tile: #15803d;
+
+  --kpi-pink-bg: #fde7f0;
+  --kpi-pink-border: #f9a8d4;
+  --kpi-pink-ink: #831843;
+  --kpi-pink-tile: #be185d;
+
+  --kpi-amber-bg: #fcf3d4;
+  --kpi-amber-border: #fde047;
+  --kpi-amber-ink: #713f12;
+  --kpi-amber-tile: #a16207;
+
+  /* Chart & Schedule Accent Colors (WCAG AA >= 5.0:1 on #ffffff) */
+  --chart-checkin: #15803d;
+  --chart-checkout: #be185d;
+  --chart-reserved: #b45309;
+  --chart-completed: #1d4ed8;
+
+  /* Semantic Status Pairs */
+  --status-available-bg: #d1fae5;
+  --status-available-text: #065f46;
+  --status-available-border: #059669;
+
+  --status-occupied-bg: #dbeafe;
+  --status-occupied-text: #1e40af;
+  --status-occupied-border: #2563eb;
+
+  --status-reserved-bg: #fef3c7;
+  --status-reserved-text: #92400e;
+  --status-reserved-border: #d97706;
+
+  --status-dirty-bg: #fee2e2;
+  --status-dirty-text: #991b1b;
+  --status-dirty-border: #dc2626;
+
+  --status-cleaning-bg: #fef3c7;
+  --status-cleaning-text: #92400e;
+  --status-cleaning-border: #d97706;
+
+  --status-maintenance-bg: #e2e8f0;
+  --status-maintenance-text: #1f2937;
+  --status-maintenance-border: #64748b;
+
+  --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.06);
+  --shadow-overlay: -6px 0 24px rgba(15, 23, 42, 0.14);
+}
+
+:root {
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --topbar-height: 68px;
+  --sidebar-collapsed-width: 68px;
+  --sidebar-expanded-width: 248px;
+  --drawer-width: 420px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --transition-fast: 0.15s ease;
+  --transition-layout: 0.22s ease;
+}

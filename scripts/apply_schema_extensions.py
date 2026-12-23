@@ -10,6 +10,7 @@ Changes:
 
 Safe to re-run: all statements use IF NOT EXISTS or ON DUPLICATE KEY.
 """
+
 import os
 import sys
 
@@ -74,31 +75,34 @@ CREATE TABLE IF NOT EXISTS HOTEL_INFO (
 """
 
 HOTEL_INFO_SEED = [
-    ("hotel_name",          "Grand Hotel HK"),
-    ("hotel_address",       "123 Harbour Road, Central, Hong Kong"),
-    ("hotel_phone",         "+852-2000-0000"),
-    ("hotel_email",         "info@grandhotelhk.com"),
-    ("hotel_website",       "https://www.grandhotelhk.com"),
-    ("checkin_time",        "14:00"),
-    ("checkout_time",       "12:00"),
-    ("early_checkin_allowed",  "true"),
-    ("late_checkout_allowed",  "true"),
-    ("wifi_name",           "GrandHotel_Guest"),
-    ("wifi_password",       "Welcome2024!"),
-    ("cancellation_policy", "Free cancellation up to 24 hours before check-in. "
-                            "50% fee applies for late cancellations. "
-                            "No refund for no-shows."),
-    ("tax_rate_percent",    "10"),
-    ("currency",            "HKD"),
-    ("total_floors",        "5"),
-    ("total_rooms",         "23"),
-    ("restaurant_name",     "The Harbour Grill"),
-    ("restaurant_hours",    "Breakfast 07:00-10:30 | Lunch 12:00-14:30 | Dinner 18:00-22:00"),
-    ("pool_hours",          "07:00-22:00 daily"),
-    ("gym_hours",           "06:00-23:00 daily"),
-    ("parking_available",   "true"),
-    ("pets_allowed",        "false"),
-    ("smoking_policy",      "Non-smoking property. Designated smoking area at ground floor exit."),
+    ("hotel_name", "Grand Hotel HK"),
+    ("hotel_address", "123 Harbour Road, Central, Hong Kong"),
+    ("hotel_phone", "+852-2000-0000"),
+    ("hotel_email", "info@grandhotelhk.com"),
+    ("hotel_website", "https://www.grandhotelhk.com"),
+    ("checkin_time", "14:00"),
+    ("checkout_time", "12:00"),
+    ("early_checkin_allowed", "true"),
+    ("late_checkout_allowed", "true"),
+    ("wifi_name", "GrandHotel_Guest"),
+    ("wifi_password", "Welcome2024!"),
+    (
+        "cancellation_policy",
+        "Free cancellation up to 24 hours before check-in. "
+        "50% fee applies for late cancellations. "
+        "No refund for no-shows.",
+    ),
+    ("tax_rate_percent", "10"),
+    ("currency", "HKD"),
+    ("total_floors", "5"),
+    ("total_rooms", "23"),
+    ("restaurant_name", "The Harbour Grill"),
+    ("restaurant_hours", "Breakfast 07:00-10:30 | Lunch 12:00-14:30 | Dinner 18:00-22:00"),
+    ("pool_hours", "07:00-22:00 daily"),
+    ("gym_hours", "06:00-23:00 daily"),
+    ("parking_available", "true"),
+    ("pets_allowed", "false"),
+    ("smoking_policy", "Non-smoking property. Designated smoking area at ground floor exit."),
 ]
 
 
@@ -130,15 +134,15 @@ def apply_extensions() -> None:
 
     # 1. BOOKING alterations
     new_columns = {
-        "BookingRef":    "VARCHAR(20) NULL AFTER Created_at",
-        "CheckedIn_at":  "DATETIME NULL",
+        "BookingRef": "VARCHAR(20) NULL AFTER Created_at",
+        "CheckedIn_at": "DATETIME NULL",
         "CheckedOut_at": "DATETIME NULL",
-        "Notes":         "TEXT NULL",
-        "IdempotencyKey":"VARCHAR(64) NULL",
-        "version":       "INT UNSIGNED NOT NULL DEFAULT 1",
+        "Notes": "TEXT NULL",
+        "IdempotencyKey": "VARCHAR(64) NULL",
+        "version": "INT UNSIGNED NOT NULL DEFAULT 1",
     }
     new_indexes = {
-        "uq_booking_ref":         "BookingRef",
+        "uq_booking_ref": "BookingRef",
         "uq_booking_idempotency": "IdempotencyKey",
     }
 

@@ -3,12 +3,13 @@ app/db/repositories/room.py
 ────────────────────────────
 Room repository — data-access layer for ROOM table.
 """
+
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import date
-from typing import Sequence
 
-from sqlalchemy import select, and_, func
+from sqlalchemy import func, select
 
 from app.db.models.booking import Booking
 from app.db.models.room import Room
@@ -88,10 +89,7 @@ class RoomRepository(BaseRepository[Room]):
         Return a summary of room counts by status.
         Example: {"AVAILABLE": 15, "OCCUPIED": 5, "DIRTY": 2, ...}
         """
-        stmt = (
-            select(Room.Status, func.count(Room.RoomId))
-            .group_by(Room.Status)
-        )
+        stmt = select(Room.Status, func.count(Room.RoomId)).group_by(Room.Status)
         rows = self._session.execute(stmt).all()
         return {status.value: count for status, count in rows}
 
@@ -100,9 +98,5 @@ class RoomRepository(BaseRepository[Room]):
         Select rooms with FOR UPDATE lock for atomic operations.
         Used during booking creation and room assignment.
         """
-        stmt = (
-            select(Room)
-            .where(Room.RoomId.in_(room_ids))
-            .with_for_update()
-        )
+        stmt = select(Room).where(Room.RoomId.in_(room_ids)).with_for_update()
         return self._session.scalars(stmt).all()

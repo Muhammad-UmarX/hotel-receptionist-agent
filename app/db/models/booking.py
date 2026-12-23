@@ -20,23 +20,26 @@ Extended columns (added via apply_schema_extensions.py):
   IdempotencyKey  VARCHAR(64)  NULL  UNIQUE  — duplicate-request protection
   version         INT UNSIGNED NOT NULL DEFAULT 1  — optimistic locking
 """
+
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
+    DATETIME,
+    TIMESTAMP,
     BigInteger,
     Date,
-    DATETIME,
-    Enum as SAEnum,
     ForeignKey,
     Index,
     Integer,
     String,
     Text,
-    TIMESTAMP,
     func,
+)
+from sqlalchemy import (
+    Enum as SAEnum,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -89,17 +92,13 @@ class Booking(Base):
     )
 
     # ── Extended columns (added by schema extension) ───────────────────────────
-    BookingRef: Mapped[Optional[str]] = mapped_column(
+    BookingRef: Mapped[str | None] = mapped_column(
         "BookingRef", String(20), nullable=True, unique=True, index=True
     )
-    CheckedIn_at: Mapped[Optional[datetime]] = mapped_column(
-        "CheckedIn_at", DATETIME, nullable=True
-    )
-    CheckedOut_at: Mapped[Optional[datetime]] = mapped_column(
-        "CheckedOut_at", DATETIME, nullable=True
-    )
-    Notes: Mapped[Optional[str]] = mapped_column("Notes", Text, nullable=True)
-    IdempotencyKey: Mapped[Optional[str]] = mapped_column(
+    CheckedIn_at: Mapped[datetime | None] = mapped_column("CheckedIn_at", DATETIME, nullable=True)
+    CheckedOut_at: Mapped[datetime | None] = mapped_column("CheckedOut_at", DATETIME, nullable=True)
+    Notes: Mapped[str | None] = mapped_column("Notes", Text, nullable=True)
+    IdempotencyKey: Mapped[str | None] = mapped_column(
         "IdempotencyKey", String(64), nullable=True, unique=True, index=True
     )
     version: Mapped[int] = mapped_column(
@@ -107,13 +106,9 @@ class Booking(Base):
     )
 
     # ── Relationships ─────────────────────────────────────────────────────────
-    customer: Mapped["Customer"] = relationship(
-        "Customer", back_populates="bookings", lazy="select"
-    )
-    room: Mapped["Room"] = relationship(
-        "Room", back_populates="bookings", lazy="select"
-    )
-    payment: Mapped[Optional["Payment"]] = relationship(
+    customer: Mapped[Customer] = relationship("Customer", back_populates="bookings", lazy="select")
+    room: Mapped[Room] = relationship("Room", back_populates="bookings", lazy="select")
+    payment: Mapped[Payment | None] = relationship(
         "Payment", back_populates="booking", uselist=False, lazy="select"
     )
 

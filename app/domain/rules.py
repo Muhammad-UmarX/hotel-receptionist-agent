@@ -11,12 +11,13 @@ Responsibilities:
   - Booking reference generation
   - Guest field validation
 """
+
 from __future__ import annotations
 
 import random
 import re
 import string
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import NamedTuple
 
@@ -25,16 +26,15 @@ from app.domain.enums import (
     CleaningTaskStatus,
     MaintenanceStatus,
     RoomStatus,
-    RoomType,
 )
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Date helpers
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 def today_utc() -> date:
-    return datetime.now(timezone.utc).date()
+    return datetime.now(UTC).date()
 
 
 def validate_booking_dates(
@@ -72,6 +72,7 @@ def calculate_nights(check_in: date, check_out: date) -> int:
 # Occupancy validation
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 def validate_occupancy(guest_count: int, room_capacity: int) -> None:
     """
     Ensure the requested guest count does not exceed the room's capacity.
@@ -98,6 +99,7 @@ def validate_occupancy(guest_count: int, room_capacity: int) -> None:
 # ─────────────────────────────────────────────────────────────────────────────
 # Pricing
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 class PriceBreakdown(NamedTuple):
     nights: int
@@ -145,6 +147,7 @@ def calculate_booking_price(
 # Booking reference generation
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 def generate_booking_ref(check_in: date | None = None) -> str:
     """
     Generate a unique, human-readable booking reference.
@@ -168,42 +171,44 @@ def generate_booking_ref(check_in: date | None = None) -> str:
 
 # Allowed booking status transitions: {from_status: {allowed_to_statuses}}
 _BOOKING_TRANSITIONS: dict[BookingStatus, set[BookingStatus]] = {
-    BookingStatus.RESERVED:    {BookingStatus.CHECKED_IN, BookingStatus.CANCELLED},
-    BookingStatus.CHECKED_IN:  {BookingStatus.CHECKED_OUT, BookingStatus.CANCELLED},
-    BookingStatus.CHECKED_OUT: set(),   # Terminal
-    BookingStatus.CANCELLED:   set(),   # Terminal
+    BookingStatus.RESERVED: {BookingStatus.CHECKED_IN, BookingStatus.CANCELLED},
+    BookingStatus.CHECKED_IN: {BookingStatus.CHECKED_OUT, BookingStatus.CANCELLED},
+    BookingStatus.CHECKED_OUT: set(),  # Terminal
+    BookingStatus.CANCELLED: set(),  # Terminal
 }
 
 # Allowed room status transitions
 _ROOM_TRANSITIONS: dict[RoomStatus, set[RoomStatus]] = {
-    RoomStatus.AVAILABLE:    {RoomStatus.OCCUPIED, RoomStatus.MAINTENANCE, RoomStatus.DIRTY},
-    RoomStatus.OCCUPIED:     {RoomStatus.DIRTY},   # Checkout trigger sets DIRTY
-    RoomStatus.DIRTY:        {RoomStatus.CLEANING, RoomStatus.AVAILABLE},
-    RoomStatus.CLEANING:     {RoomStatus.AVAILABLE, RoomStatus.DIRTY},
-    RoomStatus.MAINTENANCE:  {RoomStatus.AVAILABLE},
+    RoomStatus.AVAILABLE: {RoomStatus.OCCUPIED, RoomStatus.MAINTENANCE, RoomStatus.DIRTY},
+    RoomStatus.OCCUPIED: {RoomStatus.DIRTY},  # Checkout trigger sets DIRTY
+    RoomStatus.DIRTY: {RoomStatus.CLEANING, RoomStatus.AVAILABLE},
+    RoomStatus.CLEANING: {RoomStatus.AVAILABLE, RoomStatus.DIRTY},
+    RoomStatus.MAINTENANCE: {RoomStatus.AVAILABLE},
 }
 
 # Allowed cleaning task transitions
 _CLEANING_TRANSITIONS: dict[CleaningTaskStatus, set[CleaningTaskStatus]] = {
-    CleaningTaskStatus.PENDING:     {CleaningTaskStatus.ASSIGNED, CleaningTaskStatus.IN_PROGRESS, CleaningTaskStatus.CANCELLED},
-    CleaningTaskStatus.ASSIGNED:    {CleaningTaskStatus.IN_PROGRESS, CleaningTaskStatus.CANCELLED},
+    CleaningTaskStatus.PENDING: {
+        CleaningTaskStatus.ASSIGNED,
+        CleaningTaskStatus.IN_PROGRESS,
+        CleaningTaskStatus.CANCELLED,
+    },
+    CleaningTaskStatus.ASSIGNED: {CleaningTaskStatus.IN_PROGRESS, CleaningTaskStatus.CANCELLED},
     CleaningTaskStatus.IN_PROGRESS: {CleaningTaskStatus.DONE, CleaningTaskStatus.CANCELLED},
-    CleaningTaskStatus.DONE:        set(),
-    CleaningTaskStatus.CANCELLED:   set(),
+    CleaningTaskStatus.DONE: set(),
+    CleaningTaskStatus.CANCELLED: set(),
 }
 
 # Allowed maintenance request transitions
 _MAINTENANCE_TRANSITIONS: dict[MaintenanceStatus, set[MaintenanceStatus]] = {
-    MaintenanceStatus.OPEN:        {MaintenanceStatus.IN_PROGRESS, MaintenanceStatus.CANCELLED},
+    MaintenanceStatus.OPEN: {MaintenanceStatus.IN_PROGRESS, MaintenanceStatus.CANCELLED},
     MaintenanceStatus.IN_PROGRESS: {MaintenanceStatus.DONE, MaintenanceStatus.CANCELLED},
-    MaintenanceStatus.DONE:        set(),
-    MaintenanceStatus.CANCELLED:   set(),
+    MaintenanceStatus.DONE: set(),
+    MaintenanceStatus.CANCELLED: set(),
 }
 
 
-def validate_booking_status_transition(
-    current: BookingStatus, new: BookingStatus
-) -> None:
+def validate_booking_status_transition(current: BookingStatus, new: BookingStatus) -> None:
     """
     Raise InvalidStatusTransitionError if the transition is not allowed.
     """
@@ -237,9 +242,7 @@ def validate_room_status_transition(current: RoomStatus, new: RoomStatus) -> Non
         )
 
 
-def validate_cleaning_task_transition(
-    current: CleaningTaskStatus, new: CleaningTaskStatus
-) -> None:
+def validate_cleaning_task_transition(current: CleaningTaskStatus, new: CleaningTaskStatus) -> None:
     """Raise InvalidStatusTransitionError if cleaning task transition is not allowed."""
     from app.core.exceptions import InvalidStatusTransitionError
 
@@ -255,9 +258,7 @@ def validate_cleaning_task_transition(
         )
 
 
-def validate_maintenance_transition(
-    current: MaintenanceStatus, new: MaintenanceStatus
-) -> None:
+def validate_maintenance_transition(current: MaintenanceStatus, new: MaintenanceStatus) -> None:
     """Raise InvalidStatusTransitionError if maintenance status transition is not allowed."""
     from app.core.exceptions import InvalidStatusTransitionError
 
@@ -308,6 +309,7 @@ def validate_email(email: str) -> None:
 # ─────────────────────────────────────────────────────────────────────────────
 # Check-in/check-out eligibility
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 def assert_checkin_eligible(
     booking_status: BookingStatus,

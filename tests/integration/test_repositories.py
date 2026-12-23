@@ -4,6 +4,7 @@ tests/integration/test_repositories.py
 Integration tests for all repository classes against the live hotel_hk DB.
 Each test runs inside a rolled-back transaction (no persistent changes).
 """
+
 from __future__ import annotations
 
 from datetime import date, timedelta
@@ -13,9 +14,7 @@ import pytest
 from app.db.models.booking import Booking
 from app.db.models.cleaning_task import CleaningTask
 from app.db.models.customer import Customer
-from app.db.models.hotel_info import HotelInfo
 from app.db.models.maintenance_request import MaintenanceRequest
-from app.db.models.room import Room
 from app.db.repositories.booking import BookingRepository
 from app.db.repositories.cleaning_task import CleaningTaskRepository
 from app.db.repositories.customer import CustomerRepository
@@ -27,15 +26,14 @@ from app.domain.enums import (
     CleaningTaskStatus,
     CleaningTaskType,
     MaintenanceStatus,
-    RoomStatus,
     RoomType,
     TaskPriority,
 )
 
-
 # ═════════════════════════════════════════════════════════════════════════════
 # Customer Repository
 # ═════════════════════════════════════════════════════════════════════════════
+
 
 class TestCustomerRepository:
     def test_get_existing_customer(self, db_session) -> None:
@@ -86,6 +84,7 @@ class TestCustomerRepository:
 # ═════════════════════════════════════════════════════════════════════════════
 # Room Repository
 # ═════════════════════════════════════════════════════════════════════════════
+
 
 class TestRoomRepository:
     def test_get_by_room_no(self, db_session) -> None:
@@ -145,6 +144,7 @@ class TestRoomRepository:
 # ═════════════════════════════════════════════════════════════════════════════
 # Booking Repository
 # ═════════════════════════════════════════════════════════════════════════════
+
 
 class TestBookingRepository:
     def test_get_existing_booking(self, db_session) -> None:
@@ -265,6 +265,7 @@ class TestBookingRepository:
 # CleaningTask Repository
 # ═════════════════════════════════════════════════════════════════════════════
 
+
 class TestCleaningTaskRepository:
     def test_create_task(self, db_session) -> None:
         repo = CleaningTaskRepository(db_session)
@@ -305,7 +306,12 @@ class TestCleaningTaskRepository:
         pending = repo.list_pending()
         assert len(pending) >= 1
         assert all(
-            t.Status in (CleaningTaskStatus.PENDING, CleaningTaskStatus.ASSIGNED, CleaningTaskStatus.IN_PROGRESS)
+            t.Status
+            in (
+                CleaningTaskStatus.PENDING,
+                CleaningTaskStatus.ASSIGNED,
+                CleaningTaskStatus.IN_PROGRESS,
+            )
             for t in pending
         )
 
@@ -313,6 +319,7 @@ class TestCleaningTaskRepository:
 # ═════════════════════════════════════════════════════════════════════════════
 # MaintenanceRequest Repository
 # ═════════════════════════════════════════════════════════════════════════════
+
 
 class TestMaintenanceRequestRepository:
     def test_create_request(self, db_session) -> None:
@@ -341,14 +348,14 @@ class TestMaintenanceRequestRepository:
         open_reqs = repo.list_open()
         assert len(open_reqs) >= 1
         assert all(
-            r.Status in (MaintenanceStatus.OPEN, MaintenanceStatus.IN_PROGRESS)
-            for r in open_reqs
+            r.Status in (MaintenanceStatus.OPEN, MaintenanceStatus.IN_PROGRESS) for r in open_reqs
         )
 
 
 # ═════════════════════════════════════════════════════════════════════════════
 # HotelInfo Repository
 # ═════════════════════════════════════════════════════════════════════════════
+
 
 class TestHotelInfoRepository:
     def test_get_existing_key(self, db_session) -> None:

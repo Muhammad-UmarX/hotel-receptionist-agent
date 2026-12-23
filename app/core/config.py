@@ -5,6 +5,7 @@ Application settings loaded from environment variables.
 Uses pydantic-settings for validation and type coercion.
 All secrets must be supplied through environment variables — never hardcoded.
 """
+
 from __future__ import annotations
 
 from functools import lru_cache
@@ -33,9 +34,7 @@ class Settings(BaseSettings):
     debug: bool = Field(default=False)
 
     # ── Logging ────────────────────────────────────────────────────────────────
-    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = Field(
-        default="INFO"
-    )
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = Field(default="INFO")
     log_file: str = Field(default="logs/app.log")
     log_max_bytes: int = Field(default=10 * 1024 * 1024)  # 10 MB
     log_backup_count: int = Field(default=5)
@@ -96,11 +95,14 @@ class Settings(BaseSettings):
         return v
 
     # ── LLM / Model Provider ───────────────────────────────────────────────────
-    model_provider: Literal["google_gemini", "openai"] = Field(default="google_gemini")
+    model_provider: Literal["google_gemini", "openai", "ollama"] = Field(default="google_gemini")
     google_api_key: str | None = Field(default=None)
-    gemini_model: str = Field(default="gemini-2.0-flash")
+    gemini_model: str = Field(default="gemini-2.5-flash")
     openai_api_key: str | None = Field(default=None)
     openai_model: str = Field(default="gpt-4o")
+    ollama_model: str = Field(default="qwen3.5:4b")
+    ollama_base_url: str = Field(default="http://localhost:11434")
+    ollama_num_ctx: int = Field(default=16384)
 
     # ── Agent ──────────────────────────────────────────────────────────────────
     agent_max_steps: int = Field(default=25)

@@ -12,12 +12,14 @@ Table layout (as defined in 00_schema.sql):
   Status    ENUM('AVAILABLE','OCCUPIED','DIRTY','CLEANING','MAINTENANCE')
             NOT NULL DEFAULT 'AVAILABLE'
 """
+
 from __future__ import annotations
 
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
-from sqlalchemy import BigInteger, DECIMAL, Enum as SAEnum, SmallInteger, String
+from sqlalchemy import DECIMAL, BigInteger, SmallInteger, String
+from sqlalchemy import Enum as SAEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.models.base import Base
@@ -32,9 +34,7 @@ if TYPE_CHECKING:
 class Room(Base):
     __tablename__ = "ROOM"
 
-    RoomId: Mapped[int] = mapped_column(
-        "RoomId", BigInteger, primary_key=True, autoincrement=True
-    )
+    RoomId: Mapped[int] = mapped_column("RoomId", BigInteger, primary_key=True, autoincrement=True)
     RoomNo: Mapped[str] = mapped_column(
         "RoomNo", String(10), nullable=False, unique=True, index=True
     )
@@ -56,13 +56,11 @@ class Room(Base):
     )
 
     # Relationships
-    bookings: Mapped[list["Booking"]] = relationship(
-        "Booking", back_populates="room", lazy="select"
-    )
-    cleaning_tasks: Mapped[list["CleaningTask"]] = relationship(
+    bookings: Mapped[list[Booking]] = relationship("Booking", back_populates="room", lazy="select")
+    cleaning_tasks: Mapped[list[CleaningTask]] = relationship(
         "CleaningTask", back_populates="room", lazy="select"
     )
-    maintenance_requests: Mapped[list["MaintenanceRequest"]] = relationship(
+    maintenance_requests: Mapped[list[MaintenanceRequest]] = relationship(
         "MaintenanceRequest", back_populates="room", lazy="select"
     )
 

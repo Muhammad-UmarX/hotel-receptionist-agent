@@ -8,10 +8,10 @@ Asynchronous sessions can be layered on top if required by specific routes.
 
 Connection pool is configured via Settings and validated at startup.
 """
+
 from __future__ import annotations
 
 import logging
-from typing import Generator
 
 from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import Engine
@@ -44,8 +44,8 @@ def create_db_engine(database_url: str | None = None) -> Engine:
         pool_size=settings.db_pool_size,
         max_overflow=settings.db_max_overflow,
         pool_timeout=settings.db_pool_timeout,
-        pool_pre_ping=True,   # Validate connections before use
-        pool_recycle=1800,    # Recycle connections after 30 minutes
+        pool_pre_ping=True,  # Validate connections before use
+        pool_recycle=1800,  # Recycle connections after 30 minutes
         echo=settings.db_echo,
         # Ensure MySQL uses UTC for timestamps
         connect_args={"init_command": "SET time_zone='+00:00'"},

@@ -3,6 +3,7 @@ app/schemas/hotel_info.py
 ─────────────────────────
 Pydantic schemas and DTOs for hotel information, policies, and amenities.
 """
+
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field

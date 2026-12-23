@@ -1,11 +1,13 @@
-Connect python to SQL +
-Test it
-define database functions
-test database functions
-define agent state
-define workflow
-implement tool calling logic
-test everything
+1: Connect python to SQL +
+2: Test it +
+3: define database functions +
+4: test database functions +
+5: define agent state +
+6: define workflow +
+7: implement tool calling logic +
+8: test everything +
 
 Additions:
-implement fast API
+11: implement fast API +
+12: end-to-end integration test suite +
+13: production documentation and runbooks +

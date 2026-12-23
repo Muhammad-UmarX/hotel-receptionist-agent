@@ -3,19 +3,22 @@ app/db/models/cleaning_task.py
 ───────────────────────────────
 ORM model mapping to the CLEANING_TASK table in hotel_hk.
 """
+
 from __future__ import annotations
 
 from datetime import datetime
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
-    BigInteger,
     DATETIME,
-    Enum as SAEnum,
+    BigInteger,
     ForeignKey,
     Index,
     String,
     func,
+)
+from sqlalchemy import (
+    Enum as SAEnum,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -34,16 +37,14 @@ class CleaningTask(Base):
         Index("ix_task_staff_status", "StaffId", "Status"),
     )
 
-    TaskId: Mapped[int] = mapped_column(
-        "TaskId", BigInteger, primary_key=True, autoincrement=True
-    )
+    TaskId: Mapped[int] = mapped_column("TaskId", BigInteger, primary_key=True, autoincrement=True)
     RoomId: Mapped[int] = mapped_column(
         "RoomId",
         BigInteger,
         ForeignKey("ROOM.RoomId", onupdate="RESTRICT", ondelete="RESTRICT"),
         nullable=False,
     )
-    StaffId: Mapped[Optional[int]] = mapped_column(
+    StaffId: Mapped[int | None] = mapped_column(
         "StaffId",
         BigInteger,
         ForeignKey("STAFF.StaffId", onupdate="RESTRICT", ondelete="SET NULL"),
@@ -73,19 +74,13 @@ class CleaningTask(Base):
     Created_at: Mapped[datetime] = mapped_column(
         "Created_at", DATETIME, nullable=False, server_default=func.now()
     )
-    Started_at: Mapped[Optional[datetime]] = mapped_column(
-        "Started_at", DATETIME, nullable=True
-    )
-    Done_at: Mapped[Optional[datetime]] = mapped_column(
-        "Done_at", DATETIME, nullable=True
-    )
-    Note: Mapped[Optional[str]] = mapped_column("Note", String(255), nullable=True)
+    Started_at: Mapped[datetime | None] = mapped_column("Started_at", DATETIME, nullable=True)
+    Done_at: Mapped[datetime | None] = mapped_column("Done_at", DATETIME, nullable=True)
+    Note: Mapped[str | None] = mapped_column("Note", String(255), nullable=True)
 
     # Relationships
-    room: Mapped["Room"] = relationship(
-        "Room", back_populates="cleaning_tasks", lazy="select"
-    )
-    staff: Mapped[Optional["Staff"]] = relationship(
+    room: Mapped[Room] = relationship("Room", back_populates="cleaning_tasks", lazy="select")
+    staff: Mapped[Staff | None] = relationship(
         "Staff", back_populates="cleaning_tasks", lazy="select"
     )
 

@@ -3,9 +3,8 @@ app/db/repositories/hotel_info.py
 ──────────────────────────────────
 HotelInfo repository — data-access layer for HOTEL_INFO key-value table.
 """
-from __future__ import annotations
 
-from typing import Sequence
+from __future__ import annotations
 
 from sqlalchemy import select
 

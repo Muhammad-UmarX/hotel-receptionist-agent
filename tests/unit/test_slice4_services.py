@@ -8,9 +8,10 @@ Unit tests for Slice 4 services:
   - HousekeepingService (cleaning task lifecycle, maintenance request lifecycle, room synchronization)
   - ReportingService (front-desk operational metrics, occupancy summaries)
 """
+
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, timedelta
 from decimal import Decimal
 from unittest.mock import MagicMock
 
@@ -18,20 +19,17 @@ import pytest
 
 from app.core.exceptions import (
     BookingNotFoundError,
-    BusinessRuleViolation,
     CheckinNotEligibleError,
     CheckoutNotEligibleError,
     CustomerNotFoundError,
     IdempotentDuplicateError,
     InvalidDateRangeError,
     InvalidStatusTransitionError,
-    MaintenanceRequestNotFoundError,
     OccupancyExceededError,
     OptimisticLockError,
     RoomNotAvailableError,
     RoomNotBookableError,
     RoomNotFoundError,
-    TaskNotFoundError,
 )
 from app.db.models.booking import Booking
 from app.db.models.cleaning_task import CleaningTask
@@ -64,10 +62,10 @@ from app.services.reporting import ReportingService
 from app.services.reservations import ReservationService
 from app.services.rooms import RoomManagementService
 
-
 # ─────────────────────────────────────────────────────────────────────────────
 # TestReservationService
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 class TestReservationService:
     @pytest.fixture()
@@ -159,9 +157,7 @@ class TestReservationService:
         assert res.booking_id == 42
         booking_repo.add.assert_not_called()
 
-    def test_create_reservation_idempotent_duplicate_different_details_raises(
-        self, service, repos
-    ):
+    def test_create_reservation_idempotent_duplicate_different_details_raises(self, service, repos):
         booking_repo, _, _ = repos
         future_in = date.today() + timedelta(days=10)
         future_out = date.today() + timedelta(days=13)
@@ -347,7 +343,11 @@ class TestReservationService:
         )
         booking_repo.get_by_id.return_value = booking
         room_repo.get_by_id.return_value = Room(
-            RoomId=3, RoomNo="301", RoomType=RoomType.STANDARD, Capacity=2, BasePrice=Decimal("1000")
+            RoomId=3,
+            RoomNo="301",
+            RoomType=RoomType.STANDARD,
+            Capacity=2,
+            BasePrice=Decimal("1000"),
         )
 
         res = service.cancel_reservation(1, reason="Change of plans")
@@ -418,6 +418,7 @@ class TestReservationService:
 # ─────────────────────────────────────────────────────────────────────────────
 # TestCheckInOutService
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 class TestCheckInOutService:
     @pytest.fixture()
@@ -603,6 +604,7 @@ class TestCheckInOutService:
 # TestRoomManagementService
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 class TestRoomManagementService:
     @pytest.fixture()
     def repos(self):
@@ -684,6 +686,7 @@ class TestRoomManagementService:
 # ─────────────────────────────────────────────────────────────────────────────
 # TestHousekeepingService
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 class TestHousekeepingService:
     @pytest.fixture()
@@ -794,6 +797,7 @@ class TestHousekeepingService:
 # ─────────────────────────────────────────────────────────────────────────────
 # TestReportingService
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 class TestReportingService:
     def test_get_daily_operational_summary(self):

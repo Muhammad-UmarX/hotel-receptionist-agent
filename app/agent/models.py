@@ -4,15 +4,17 @@ app/agent/models.py
 Configurable chat model provider supporting Google Gemini, OpenAI,
 and a deterministic fake model for high-speed offline testing.
 """
+
 from __future__ import annotations
 
-from typing import Any, Optional, Sequence
-from pydantic import Field
+from collections.abc import Sequence
+from typing import Any
 
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from langchain_core.runnables import Runnable
+from pydantic import Field
 
 from app.core.config import get_settings
 
@@ -22,13 +24,14 @@ class DeterministicFakeChatModel(BaseChatModel):
     Deterministic chat model for unit/integration tests that yields scripted responses
     or tool calls in sequential order without making external API requests.
     """
+
     messages: list[Any] = Field(default_factory=list)
     index: int = 0
 
     def _generate(
         self,
         messages: list[BaseMessage],
-        stop: Optional[list[str]] = None,
+        stop: list[str] | None = None,
         run_manager: Any = None,
         **kwargs: Any,
     ) -> ChatResult:
@@ -84,6 +87,14 @@ def get_chat_model(
         return ChatOpenAI(
             model=model,
             api_key=key,
+            temperature=temperature,
+        )
+
+    if chosen_provider == "ollama":
+        from app.agent.local_model import get_local_ollama_model
+
+        return get_local_ollama_model(
+            model_name=model_name,
             temperature=temperature,
         )
 

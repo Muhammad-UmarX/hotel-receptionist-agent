@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grand Hotel HK - Front Desk PMS &amp; Booking Calendar</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/variables.css?v=20261215d" />
+  <link rel="stylesheet" href="css/layout.css?v=20261215d" />
+  <link rel="stylesheet" href="css/components.css?v=20261215d" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar" aria-label="Primary Sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-mark" aria-hidden="true">HK</span>
+        <div class="brand-text">
+          <span class="brand-title">Grand Hotel HK</span>
+          <span class="brand-subtitle">Hotel Admin PMS</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Hotel PMS Pages">
+        <span class="sidebar-section-label">Hotel Dashboard</span>
+
+        <button type="button" class="nav-item active" data-page="page-dashboard" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+          </span>
+          <span class="nav-label">Dashboard &amp; Calendar</span>
+        </button>
+
+        <button type="button" class="nav-item" data-page="page-rooms">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 7v11m0-4h18m0 4v-8a2 2 0 0 0-2-2H9v6" />
+              <circle cx="6" cy="11" r="1" />
+            </svg>
+          </span>
+          <span class="nav-label">Room List</span>
+          <span class="nav-badge" id="nav-rooms-count">23</span>
+        </button>
+
+        <button type="button" class="nav-item" data-page="page-bookings">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+            </svg>
+          </span>
+          <span class="nav-label">Bookings</span>
+          <span class="nav-badge" id="nav-bookings-count">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-page="page-rates">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="2" width="16" height="20" rx="2" />
+              <line x1="8" y1="6" x2="16" y2="6" />
+              <line x1="8" y1="10" x2="16" y2="10" />
+              <line x1="8" y1="14" x2="12" y2="14" />
+            </svg>
+          </span>
+          <span class="nav-label">Rates &amp; Policies</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        Hover or toggle rail to switch views
+      </div>
+    </aside>
+
+    <div class="workspace-shell">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            type="button"
+            class="btn btn-icon-only"
+            id="sidebar-toggle-btn"
+            aria-label="Toggle navigation sidebar"
+            aria-expanded="false"
+            aria-controls="app-sidebar"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <h1 class="page-heading" id="current-page-heading">Hotel Management Dashboard</h1>
+        </div>
+
+        <div class="topbar-right">
+          <div class="control-group">
+            <label for="role-select" class="control-label">Role:</label>
+            <select id="role-select" class="control-select">
+              <option value="receptionist">Receptionist (Staff)</option>
+              <option value="manager">Hotel Manager</option>
+              <option value="guest">Guest Account</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn btn-compact" id="theme-toggle-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+            </svg>
+            <span id="theme-toggle-label">Light Mode</span>
+          </button>
+
+          <button type="button" class="btn btn-compact" id="refresh-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10" />
+              <polyline points="1 20 1 14 7 14" />
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+            <span>Sync DB</span>
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-primary"
+            id="toggle-chat-btn"
+            aria-expanded="false"
+            aria-controls="ai-chat-drawer"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+            <span>Receptionist Assistant</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <section class="kpi-row" id="kpi-metrics-container" aria-label="Hotel Summary Metrics"></section>
+
+        <!-- Page 1: Main Dashboard with Booking Schedule Calendar -->
+        <section class="page-view active" id="page-dashboard" aria-label="Dashboard and Booking Schedule">
+          <div class="dashboard-split">
+            <div class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Recent Booking Schedule</h2>
+                  <p class="panel-subtitle">Select any date to inspect scheduled check-ins and active stays</p>
+                </div>
+                <div class="calendar-controls">
+                  <button type="button" class="btn btn-icon-only" id="cal-prev-btn" aria-label="Previous month">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <polyline points="15 18 9 12 15 6" />
+                    </svg>
+                  </button>
+                  <span class="calendar-month-label" id="calendar-month-label">November 2026</span>
+                  <button type="button" class="btn btn-icon-only" id="cal-next-btn" aria-label="Next month">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </button>
+                  <button type="button" class="btn btn-compact" id="cal-today-btn">Today</button>
+                </div>
+              </div>
+
+              <div class="calendar-weekdays" aria-hidden="true">
+                <span class="calendar-weekday">Su</span>
+                <span class="calendar-weekday">Mo</span>
+                <span class="calendar-weekday">Tu</span>
+                <span class="calendar-weekday">We</span>
+                <span class="calendar-weekday">Th</span>
+                <span class="calendar-weekday">Fr</span>
+                <span class="calendar-weekday">Sa</span>
+              </div>
+
+              <div class="calendar-grid" id="calendar-days-grid" role="group" aria-label="Calendar dates"></div>
+
+              <div class="schedule-divider"></div>
+
+              <div class="panel-header" style="margin-bottom: 12px;">
+                <h3 class="panel-title" id="schedule-list-heading" style="font-size: 1rem;">Upcoming &amp; In-House Booking Schedule</h3>
+              </div>
+
+              <div class="schedule-list" id="calendar-schedule-list"></div>
+            </div>
+
+            <div class="right-column-stack" id="dashboard-right-overview"></div>
+          </div>
+        </section>
+
+        <!-- Page 2: Room Inventory Grid -->
+        <section class="page-view" id="page-rooms" aria-label="Room Inventory">
+          <div class="toolbar-row">
+            <div>
+              <h2 class="panel-title">Hotel Room Inventory (23 Rooms)</h2>
+              <p class="panel-subtitle">Filter by physical housekeeping status, category, or room number</p>
+            </div>
+
+            <div class="filter-bar">
+              <div class="control-group">
+                <label for="search-rooms-input" class="control-label">Search:</label>
+                <input
+                  type="text"
+                  id="search-rooms-input"
+                  class="control-input"
+                  placeholder="Room # or floor..."
+                />
+              </div>
+
+              <div class="control-group">
+                <label for="filter-room-status" class="control-label">Status:</label>
+                <select id="filter-room-status" class="control-select">
+                  <option value="">All Statuses</option>
+                  <option value="AVAILABLE">Available Clean</option>
+                  <option value="OCCUPIED">Occupied</option>
+                  <option value="DIRTY">Dirty</option>
+                  <option value="CLEANING">Cleaning</option>
+                  <option value="MAINTENANCE">Maintenance</option>
+                </select>
+              </div>
+
+              <div class="control-group">
+                <label for="filter-room-type" class="control-label">Room Type:</label>
+                <select id="filter-room-type" class="control-select">
+                  <option value="">All Room Types</option>
+                  <option value="STANDARD">Standard</option>
+                  <option value="DELUXE">Deluxe</option>
+                  <option value="SUITE">Suite</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="rooms-grid" id="rooms-grid-container"></div>
+        </section>
+
+        <!-- Page 3: Bookings Table -->
+        <section class="page-view" id="page-bookings" aria-label="Current Reservations">
+          <div class="toolbar-row">
+            <div>
+              <h2 class="panel-title">Reservations &amp; Front Desk Operations</h2>
+              <p class="panel-subtitle">Process guest check-ins, check-outs, and cancellations with confirmation</p>
+            </div>
+
+            <div class="filter-bar">
+              <div class="control-group">
+                <label for="search-bookings-input" class="control-label">Search:</label>
+                <input
+                  type="text"
+                  id="search-bookings-input"
+                  class="control-input"
+                  placeholder="Booking ID, Guest #, Guest name, Room #..."
+                />
+              </div>
+
+              <div class="control-group">
+                <label for="filter-res-status" class="control-label">Status:</label>
+                <select id="filter-res-status" class="control-select">
+                  <option value="">All Statuses</option>
+                  <option value="RESERVED">Reserved (Upcoming)</option>
+                  <option value="CHECKED_IN">Checked In (In-House)</option>
+                  <option value="CHECKED_OUT">Checked Out</option>
+                  <option value="CANCELLED">Cancelled</option>
+                </select>
+              </div>
+
+              <div class="control-group">
+                <label for="filter-res-room-type" class="control-label">Room Type:</label>
+                <select id="filter-res-room-type" class="control-select">
+                  <option value="">All Room Types</option>
+                  <option value="STANDARD">Standard</option>
+                  <option value="DELUXE">Deluxe</option>
+                  <option value="SUITE">Suite</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="pms-table">
+              <thead>
+                <tr>
+                  <th scope="col">Booking ID</th>
+                  <th scope="col">Guest #</th>
+                  <th scope="col">Guest</th>
+                  <th scope="col">Room</th>
+                  <th scope="col">Check-In</th>
+                  <th scope="col">Check-Out</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="reservations-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Page 4: Rate Calculator & Hotel Policies -->
+        <section class="page-view" id="page-rates" aria-label="Rate Calculator and Hotel Policies">
+          <div class="rates-policies-grid">
+            <div class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Stay Availability &amp; Rate Calculator</h2>
+                  <p class="panel-subtitle">Query real-time availability and itemized 10% tax quotes</p>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="calc-checkin">Check-In Date</label>
+                  <input type="date" id="calc-checkin" class="control-input" />
+                </div>
+                <div class="form-field">
+                  <label for="calc-checkout">Check-Out Date</label>
+                  <input type="date" id="calc-checkout" class="control-input" />
+                </div>
+                <div class="form-field">
+                  <label for="calc-guests">Number of Guests</label>
+                  <input type="number" id="calc-guests" class="control-input" min="1" max="10" value="2" />
+                </div>
+                <div class="form-field">
+                  <label for="calc-room-type">Room Category</label>
+                  <select id="calc-room-type" class="control-select">
+                    <option value="">Any Category</option>
+                    <option value="SINGLE">Single</option>
+                    <option value="STANDARD">Standard</option>
+                    <option value="DELUXE">Deluxe</option>
+                    <option value="SUITE">Suite</option>
+                    <option value="EXECUTIVE_SUITE">Executive Suite</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="button" class="btn btn-primary" id="calculate-rates-btn" style="width: 100%;">
+                Check Availability &amp; Calculate Quote
+              </button>
+
+              <div class="quotes-list" id="calc-results-container"></div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Hotel Policies &amp; Guest Information</h2>
+                  <p class="panel-subtitle">Grounded records from HOTEL_INFO table</p>
+                </div>
+              </div>
+
+              <div class="policies-stack">
+                <div class="policy-item">
+                  <h3>Check-In &amp; Check-Out Schedule</h3>
+                  <p>Standard Check-In: <strong>14:00</strong> | Standard Check-Out: <strong>12:00</strong>. Early arrival and late departure are subject to room availability.</p>
+                </div>
+
+                <div class="policy-item">
+                  <h3>Wi-Fi &amp; Connectivity</h3>
+                  <p>Network SSID: <strong>GrandHotel_Guest</strong> | Password: <strong>Welcome2024!</strong></p>
+                </div>
+
+                <div class="policy-item">
+                  <h3>Dining &amp; Facilities</h3>
+                  <ul>
+                    <li><strong>The Harbour Grill:</strong> Breakfast 07:00-10:30, Lunch 12:00-14:30, Dinner 18:00-22:00</li>
+                    <li><strong>Swimming Pool (5th Floor):</strong> 07:00-22:00 daily</li>
+                    <li><strong>Fitness Center:</strong> 06:00-23:00 daily</li>
+                    <li><strong>Parking:</strong> On-site valet and self-parking for registered guests</li>
+                  </ul>
+                </div>
+
+                <div class="policy-item">
+                  <h3>Cancellation &amp; Property Rules</h3>
+                  <ul>
+                    <li>Free cancellation up to 24 hours before check-in.</li>
+                    <li>50% fee applies to late cancellations; no refund for no-shows.</li>
+                    <li>Strict non-smoking property. Certified service animals only.</li>
+                    <li>Address: 123 Harbour Road, Central, Hong Kong (+852-2000-0000).</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <div>Grand Hotel HK Front Desk PMS &bull; Connected to live MySQL (hotel_hk)</div>
+        <div>Every critical booking or status operation requires human confirmation</div>
+      </footer>
+    </div>
+
+    <!-- Slide-Over Receptionist Assistant Drawer -->
+    <aside class="chat-drawer" id="ai-chat-drawer" aria-label="Receptionist Assistant Chat">
+      <div class="drawer-header">
+        <div>
+          <h2 class="drawer-title">Receptionist Assistant</h2>
+          <p class="drawer-subtitle">Ask questions or command bookings (with human confirmation)</p>
+        </div>
+        <button type="button" class="btn btn-icon-only" id="close-drawer-btn" aria-label="Close assistant drawer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="quick-prompts" role="group" aria-label="Suggested prompts">
+        <button type="button" class="prompt-chip" data-prompt="List available Deluxe rooms from 2026-12-01 to 2026-12-03 for 2 guests">
+          List available Deluxe rooms
+        </button>
+        <button type="button" class="prompt-chip" data-prompt="Book Room 101 for 2 guests from 2026-12-10 to 2026-12-12">
+          Book Room 101 (Dec 10-12)
+        </button>
+        <button type="button" class="prompt-chip" data-prompt="What are the restaurant hours and Wi-Fi password?">
+          Wi-Fi &amp; dining hours
+        </button>
+        <button type="button" class="prompt-chip" data-prompt="What is your cancellation policy?">
+          Cancellation policy
+        </button>
+      </div>
+
+      <div class="chat-messages" id="chat-messages-container" aria-live="polite"></div>
+
+      <div class="chat-input-bar">
+        <label for="chat-input-field" class="sr-only">Message to Receptionist Assistant</label>
+        <input
+          type="text"
+          id="chat-input-field"
+          class="control-input chat-input"
+          placeholder="Ask for available rooms or say 'Book Room 101...'"
+          autocomplete="off"
+        />
+        <button type="button" class="btn btn-primary" id="chat-send-btn">Send</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Accessible Human Confirmation Dialog Modal -->
+  <div
+    class="modal-backdrop"
+    id="confirm-modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title-text"
+    aria-describedby="modal-body-text"
+  >
+    <div class="modal-dialog">
+      <h2 class="modal-title" id="modal-title-text">Confirm Operation</h2>
+      <p class="modal-body" id="modal-body-text">Please confirm before proceeding.</p>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="modal-cancel-btn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="modal-confirm-btn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js?v=20261215d"></script>
+</body>
+</html>

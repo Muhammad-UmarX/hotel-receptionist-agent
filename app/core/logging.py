@@ -16,6 +16,7 @@ Usage:
     logger = get_logger(__name__)
     logger.info("booking_created", extra={"booking_id": 123, "room_id": 5})
 """
+
 from __future__ import annotations
 
 import logging
@@ -29,9 +30,7 @@ from pythonjsonlogger import jsonlogger
 
 # Context variable holding the current request's correlation ID.
 # Set by request middleware; read by the JSON formatter.
-correlation_id_var: ContextVar[str | None] = ContextVar(
-    "correlation_id", default=None
-)
+correlation_id_var: ContextVar[str | None] = ContextVar("correlation_id", default=None)
 
 # Patterns for fields that must be redacted in log output
 _SENSITIVE_FIELD_PATTERNS = re.compile(
@@ -45,8 +44,7 @@ _SENTINEL = object()
 def _redact_sensitive(record_dict: dict[str, Any]) -> dict[str, Any]:
     """Replace values of known-sensitive keys with REDACTED."""
     return {
-        k: "REDACTED" if _SENSITIVE_FIELD_PATTERNS.search(k) else v
-        for k, v in record_dict.items()
+        k: "REDACTED" if _SENSITIVE_FIELD_PATTERNS.search(k) else v for k, v in record_dict.items()
     }
 
 

@@ -4,10 +4,11 @@ app/services/checkin_out.py
 Check-in and check-out service managing guest arrivals, departures, physical room assignment,
 overdue checkout tracking, and automatic turnover cleaning task triggers.
 """
+
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
-from typing import Sequence
+from collections.abc import Sequence
+from datetime import UTC, date, datetime
 
 from app.core.exceptions import (
     BookingNotFoundError,
@@ -78,7 +79,9 @@ class CheckInOutService:
             )
 
         if target_room_id != booking.RoomId:
-            if not self._room_repo.is_room_available(target_room_id, booking.CheckIn, booking.CheckOut):
+            if not self._room_repo.is_room_available(
+                target_room_id, booking.CheckIn, booking.CheckOut
+            ):
                 raise RoomNotAvailableError(
                     message=f"Room {room.RoomNo} is not available for requested booking dates",
                     details={"room_id": target_room_id},
@@ -96,7 +99,7 @@ class CheckInOutService:
         room.Status = RoomStatus.OCCUPIED
 
         # 4. Stamp check-in timestamp and update booking
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         booking.Status = BookingStatus.CHECKED_IN
         booking.CheckedIn_at = now
 
@@ -140,7 +143,7 @@ class CheckInOutService:
         room.Status = RoomStatus.DIRTY
 
         # 3. Stamp checkout
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         booking.Status = BookingStatus.CHECKED_OUT
         booking.CheckedOut_at = now
 
@@ -181,3 +184,40 @@ class CheckInOutService:
         d = today or today_utc()
         overdue = self._booking_repo.list_overdue_checkouts(d)
         return [BookingDTO.model_validate(b) for b in overdue]
+
+    def check_checkin_eligibility(self, booking_id: int) -> dict[str, object]:
+        """Read-only check verifying whether a reservation and its room are eligible for check-in."""
+        booking = self._booking_repo.get_by_id(booking_id)
+        if booking is None:
+            raise BookingNotFoundError(
+                message=f"Booking with ID {booking_id} does not exist",
+                details={"booking_id": booking_id},
+            )
+
+        reasons: list[str] = []
+        try:
+            assert_checkin_eligible(booking.Status, booking.CheckIn, booking.CheckOut)
+        except Exception as exc:
+            reasons.append(str(exc))
+
+        room = self._room_repo.get_by_id(booking.RoomId)
+        room_status = room.Status.value if room else "UNKNOWN"
+        if room is None:
+            reasons.append(f"Assigned room ID {booking.RoomId} does not exist.")
+        elif room.Status != RoomStatus.AVAILABLE:
+            reasons.append(
+                f"Room {room.RoomNo} is currently {room.Status.value} (must be AVAILABLE)."
+            )
+
+        return {
+            "booking_id": booking.BookingId,
+            "booking_ref": booking.BookingRef,
+            "booking_status": booking.Status.value,
+            "room_id": booking.RoomId,
+            "room_no": room.RoomNo if room else None,
+            "room_status": room_status,
+            "check_in": str(booking.CheckIn),
+            "check_out": str(booking.CheckOut),
+            "eligible": len(reasons) == 0,
+            "reasons": reasons,
+        }

@@ -5,15 +5,14 @@ Generates professional Word (.docx) documentation files for Slice 1 and Slice 2,
 including architectural descriptions, components implemented, and separate step-by-step
 testing instructions for each slice.
 """
+
 from __future__ import annotations
 
-import os
 from docx import Document
-from docx.shared import Inches, Pt, RGBColor
-from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.oxml import OxmlElement, parse_xml
-from docx.oxml.ns import nsdecls, qn
+from docx.oxml import parse_xml
+from docx.oxml.ns import nsdecls
+from docx.shared import Inches, Pt, RGBColor
 
 
 def set_cell_background(cell, fill_hex: str):
@@ -204,13 +203,34 @@ def build_slice_1_doc():
 
     doc.add_heading("What This Tests:", level=2)
     tests_summary = [
-        ("Booking Date Validation", "Rejects check-in dates in the past, enforces check-out > check-in, prevents reservations exceeding maximum allowed duration."),
-        ("Financial Precision", "Verifies all prices and taxes are computed using Python Decimal (never floating point) to prevent round-off errors."),
-        ("Status Transitions", "Asserts that valid state transitions succeed (e.g. RESERVED -> CHECKED_IN) and invalid transitions raise InvalidStatusTransitionError (e.g. RESERVED -> CHECKED_OUT, CANCELLED -> CHECKED_IN)."),
-        ("Room State Transitions", "Enforces that dirty rooms cannot become occupied without being cleaned first (OCCUPIED -> DIRTY -> CLEANING -> AVAILABLE)."),
-        ("Contact Validation", "Tests strict regex parsing for valid/invalid international phone numbers and email formats."),
-        ("Eligibility Checks", "Confirms check-in is only permitted on the arrival date for active bookings, and check-out is only allowed for currently checked-in guests."),
-        ("Policy Calculation", "Evaluates cancellation fee rules (100% refund outside 24 hours, 50% within 24 hours, 0% on no-show)."),
+        (
+            "Booking Date Validation",
+            "Rejects check-in dates in the past, enforces check-out > check-in, prevents reservations exceeding maximum allowed duration.",
+        ),
+        (
+            "Financial Precision",
+            "Verifies all prices and taxes are computed using Python Decimal (never floating point) to prevent round-off errors.",
+        ),
+        (
+            "Status Transitions",
+            "Asserts that valid state transitions succeed (e.g. RESERVED -> CHECKED_IN) and invalid transitions raise InvalidStatusTransitionError (e.g. RESERVED -> CHECKED_OUT, CANCELLED -> CHECKED_IN).",
+        ),
+        (
+            "Room State Transitions",
+            "Enforces that dirty rooms cannot become occupied without being cleaned first (OCCUPIED -> DIRTY -> CLEANING -> AVAILABLE).",
+        ),
+        (
+            "Contact Validation",
+            "Tests strict regex parsing for valid/invalid international phone numbers and email formats.",
+        ),
+        (
+            "Eligibility Checks",
+            "Confirms check-in is only permitted on the arrival date for active bookings, and check-out is only allowed for currently checked-in guests.",
+        ),
+        (
+            "Policy Calculation",
+            "Evaluates cancellation fee rules (100% refund outside 24 hours, 50% within 24 hours, 0% on no-show).",
+        ),
     ]
     for name, desc in tests_summary:
         p = doc.add_paragraph(style="List Bullet")
@@ -225,7 +245,7 @@ def build_slice_1_doc():
         "collected 78 items\n"
         "tests/unit/test_rules.py::TestBookingDateValidation::test_valid_future_dates PASSED\n"
         "...\n"
-        "============================== 78 passed in 0.58s =============================="
+        "============================== 78 passed in 0.58s ==============================",
     )
 
     out_path = r"x:\LangGraph\Projects\hotel_receptionist\Slice_1_Foundation.docx"
@@ -366,7 +386,9 @@ def build_slice_2_doc():
     )
 
     doc.add_heading("Prerequisite:", level=2)
-    doc.add_paragraph("Ensure MySQL is running on localhost:3306 and .env contains the correct DB_PASS.")
+    doc.add_paragraph(
+        "Ensure MySQL is running on localhost:3306 and .env contains the correct DB_PASS."
+    )
 
     doc.add_heading("Test Command (Slice 2 Only):", level=2)
     add_code_block(
@@ -382,12 +404,30 @@ def build_slice_2_doc():
 
     doc.add_heading("What This Tests (38 Integration Tests):", level=2)
     tests_summary = [
-        ("Customer Repository (6 tests)", "Customer creation, unique phone constraint enforcement, case-insensitive name searching, non-existent phone lookup handling."),
-        ("Room Repository (7 tests)", "Room retrieval by room number, listing rooms by type, available rooms query for future dates, capacity and type filters, live occupancy summary calculation."),
-        ("Booking Repository (12 tests)", "Booking creation, booking lookup by BookingRef, IdempotencyKey lookup, customer booking history, date-range filtering, optimistic lock success, optimistic lock collision detection (stale version), eager-loading customer/room relationships."),
-        ("Cleaning Task Repository (3 tests)", "Task creation, listing tasks by room, filtering pending housekeeping tasks."),
-        ("Maintenance Repository (3 tests)", "Ticket creation, listing issues by room, querying active/open maintenance requests."),
-        ("Hotel Info Repository (7 tests)", "Fetching hotel name/wifi/policy configs, default fallback values, dictionary export of all configs, insert vs update upsert behavior."),
+        (
+            "Customer Repository (6 tests)",
+            "Customer creation, unique phone constraint enforcement, case-insensitive name searching, non-existent phone lookup handling.",
+        ),
+        (
+            "Room Repository (7 tests)",
+            "Room retrieval by room number, listing rooms by type, available rooms query for future dates, capacity and type filters, live occupancy summary calculation.",
+        ),
+        (
+            "Booking Repository (12 tests)",
+            "Booking creation, booking lookup by BookingRef, IdempotencyKey lookup, customer booking history, date-range filtering, optimistic lock success, optimistic lock collision detection (stale version), eager-loading customer/room relationships.",
+        ),
+        (
+            "Cleaning Task Repository (3 tests)",
+            "Task creation, listing tasks by room, filtering pending housekeeping tasks.",
+        ),
+        (
+            "Maintenance Repository (3 tests)",
+            "Ticket creation, listing issues by room, querying active/open maintenance requests.",
+        ),
+        (
+            "Hotel Info Repository (7 tests)",
+            "Fetching hotel name/wifi/policy configs, default fallback values, dictionary export of all configs, insert vs update upsert behavior.",
+        ),
     ]
     for name, desc in tests_summary:
         p = doc.add_paragraph(style="List Bullet")
@@ -403,7 +443,7 @@ def build_slice_2_doc():
         "tests/integration/test_repositories.py::TestCustomerRepository::test_get_existing_customer PASSED\n"
         "...\n"
         "tests/integration/test_repositories.py::TestHotelInfoRepository::test_count PASSED\n"
-        "============================== 38 passed in 0.79s =============================="
+        "============================== 38 passed in 0.79s ==============================",
     )
 
     try:
@@ -429,7 +469,9 @@ def build_slice_3_doc():
 
     p_sub = doc.add_paragraph()
     p_sub.paragraph_format.space_after = Pt(16)
-    r_sub = p_sub.add_run("Hotel Receptionist AI Agent — Business Service Layer & Domain DTOs Guide")
+    r_sub = p_sub.add_run(
+        "Hotel Receptionist AI Agent — Business Service Layer & Domain DTOs Guide"
+    )
     r_sub.font.size = Pt(13)
     r_sub.font.color.rgb = RGBColor(0x66, 0x66, 0x66)
 
@@ -550,9 +592,18 @@ def build_slice_3_doc():
 
     doc.add_heading("What This Tests (48 Unit Tests):", level=2)
     tests_summary = [
-        ("HotelInfoService (20 tests)", "Profile DTO mapping, policies DTO mapping, amenities DTO mapping, raw key lookup, default fallbacks, upsertion, and 15 parameterized FAQ answers (Wi-Fi, check-in, check-out, cancellation, dining, pool, gym, parking, pets, smoking, contact, unknown)."),
-        ("AvailabilityService (13 tests)", "Room availability search, stay quotation math (nights, subtotal, tax, total with Decimal precision), past check-in rejection (PastDateError), check-in >= check-out rejection (InvalidDateRangeError), room type and capacity filters, check_room_available boolean checks, room lookup by ID and room number (RoomNotFoundError on missing), occupancy summary aggregation."),
-        ("GuestService (15 tests)", "Idempotent guest creation, existing guest retrieval without duplication, invalid phone format rejection (ValidationError), invalid email format rejection (ValidationError), blank name rejection (ValidationError), guest lookup by ID and phone (CustomerNotFoundError on missing), case-insensitive substring search, profile update, duplicate phone collision prevention (DuplicateGuestError)."),
+        (
+            "HotelInfoService (20 tests)",
+            "Profile DTO mapping, policies DTO mapping, amenities DTO mapping, raw key lookup, default fallbacks, upsertion, and 15 parameterized FAQ answers (Wi-Fi, check-in, check-out, cancellation, dining, pool, gym, parking, pets, smoking, contact, unknown).",
+        ),
+        (
+            "AvailabilityService (13 tests)",
+            "Room availability search, stay quotation math (nights, subtotal, tax, total with Decimal precision), past check-in rejection (PastDateError), check-in >= check-out rejection (InvalidDateRangeError), room type and capacity filters, check_room_available boolean checks, room lookup by ID and room number (RoomNotFoundError on missing), occupancy summary aggregation.",
+        ),
+        (
+            "GuestService (15 tests)",
+            "Idempotent guest creation, existing guest retrieval without duplication, invalid phone format rejection (ValidationError), invalid email format rejection (ValidationError), blank name rejection (ValidationError), guest lookup by ID and phone (CustomerNotFoundError on missing), case-insensitive substring search, profile update, duplicate phone collision prevention (DuplicateGuestError).",
+        ),
     ]
     for name, desc in tests_summary:
         p = doc.add_paragraph(style="List Bullet")
@@ -568,7 +619,7 @@ def build_slice_3_doc():
         "tests/unit/test_services.py::TestHotelInfoService::test_get_profile PASSED\n"
         "...\n"
         "tests/unit/test_services.py::TestGuestService::test_update_guest_blank_name_raises PASSED\n"
-        "============================== 48 passed in 1.60s =============================="
+        "============================== 48 passed in 1.60s ==============================",
     )
 
     try:

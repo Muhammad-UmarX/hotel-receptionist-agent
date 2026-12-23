@@ -3,11 +3,13 @@ app/db/models/staff.py
 ──────────────────────
 ORM model mapping to the STAFF table in hotel_hk.
 """
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from sqlalchemy import BigInteger, Boolean, Enum as SAEnum, String
+from sqlalchemy import BigInteger, Boolean, String
+from sqlalchemy import Enum as SAEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.models.base import Base
@@ -24,9 +26,7 @@ class Staff(Base):
         "StaffId", BigInteger, primary_key=True, autoincrement=True
     )
     FullName: Mapped[str] = mapped_column("FullName", String(120), nullable=False)
-    Phone: Mapped[str] = mapped_column(
-        "Phone", String(30), nullable=False, unique=True
-    )
+    Phone: Mapped[str] = mapped_column("Phone", String(30), nullable=False, unique=True)
     Role: Mapped[StaffRole] = mapped_column(
         "Role",
         SAEnum(StaffRole, name="staff_role", create_constraint=False),
@@ -39,7 +39,7 @@ class Staff(Base):
     )
 
     # Relationships
-    cleaning_tasks: Mapped[list["CleaningTask"]] = relationship(
+    cleaning_tasks: Mapped[list[CleaningTask]] = relationship(
         "CleaningTask", back_populates="staff", lazy="select"
     )
 

@@ -1,8 +1,14 @@
 # app/schemas/__init__.py
 """Pydantic schemas and DTOs for the Hotel Receptionist system."""
-from app.schemas.customer import CustomerCreateDTO, CustomerDTO, CustomerUpdateDTO
-from app.schemas.hotel_info import HotelAmenitiesDTO, HotelPoliciesDTO, HotelProfileDTO
-from app.schemas.room import OccupancySummaryDTO, RoomDTO, RoomRateQuoteDTO
+
+from app.schemas.api import (
+    APIResponse,
+    ErrorDetail,
+    HealthResponseDTO,
+    ReadinessResponseDTO,
+    TokenRequestDTO,
+    TokenResponseDTO,
+)
 from app.schemas.booking import (
     BookingCancellationDTO,
     BookingCreateDTO,
@@ -11,6 +17,16 @@ from app.schemas.booking import (
     CheckInResultDTO,
     CheckOutResultDTO,
 )
+from app.schemas.chat import (
+    ApprovalDecisionRequestDTO,
+    ChatHistoryResponseDTO,
+    ChatMessageDTO,
+    ChatRequestDTO,
+    ChatResponseDTO,
+    PendingApprovalDTO,
+)
+from app.schemas.customer import CustomerCreateDTO, CustomerDTO, CustomerUpdateDTO
+from app.schemas.hotel_info import HotelAmenitiesDTO, HotelPoliciesDTO, HotelProfileDTO
 from app.schemas.operations import (
     CleaningTaskCreateDTO,
     CleaningTaskDTO,
@@ -20,6 +36,7 @@ from app.schemas.operations import (
     MaintenanceRequestDTO,
     MaintenanceRequestUpdateDTO,
 )
+from app.schemas.room import OccupancySummaryDTO, RoomDTO, RoomRateQuoteDTO
 
 __all__ = [
     "CustomerDTO",
@@ -44,4 +61,16 @@ __all__ = [
     "MaintenanceRequestCreateDTO",
     "MaintenanceRequestUpdateDTO",
     "DailyOperationalReportDTO",
+    "ChatMessageDTO",
+    "ChatRequestDTO",
+    "ApprovalDecisionRequestDTO",
+    "PendingApprovalDTO",
+    "ChatResponseDTO",
+    "ChatHistoryResponseDTO",
+    "APIResponse",
+    "ErrorDetail",
+    "TokenRequestDTO",
+    "TokenResponseDTO",
+    "HealthResponseDTO",
+    "ReadinessResponseDTO",
 ]

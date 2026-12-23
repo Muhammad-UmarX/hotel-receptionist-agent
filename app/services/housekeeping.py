@@ -4,9 +4,10 @@ app/services/housekeeping.py
 Housekeeping and maintenance service managing room turnover cleaning tasks,
 staff task assignments, facility repairs, and physical room status synchronization.
 """
+
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 
 from app.core.exceptions import (
     MaintenanceRequestNotFoundError,
