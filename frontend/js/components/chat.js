@@ -1,7 +1,7 @@
 // Interactive Receptionist Assistant chat drawer with human-in-the-loop confirmation.
 
-import { api } from '../api.js?v=20261215d';
-import { store } from '../state.js?v=20261215d';
+import { api } from '../api.js?v=20261228d';
+import { store } from '../state.js?v=20261228d';
 
 const CRITICAL_COMMAND_PATTERN = /\b(book|reserve|cancel|check[\s-]?in|check[\s-]?out|change\s+status|update\s+status|mark\s+room)\b/i;
 const READ_ONLY_QUERY_PATTERN = /\b(list|what|which|show|check\s+availab|are\s+there|tell\s+me|how\s+much|policy|policies|hours|wifi|wi-fi)\b/i;

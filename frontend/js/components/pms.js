@@ -1,7 +1,7 @@
-// Renders tinted KPI cards, Travl booking schedule calendar, donut & bar stats, rooms grid, and bookings table.
+// Renders monochromatic KPI cards, analytics bar & donut charts, calendar, live activity, rooms grid, and bookings table.
 
-import { api } from '../api.js?v=20261215d';
-import { store } from '../state.js?v=20261215d';
+import { api } from '../api.js?v=20261228d';
+import { store } from '../state.js?v=20261228d';
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -75,7 +75,7 @@ export class PmsRenderer {
     const { rooms, reservations, isLoading } = state;
     if (isLoading && rooms.length === 0 && reservations.length === 0) {
       container.innerHTML = `
-        <div class="kpi-card tint-cyan"><div class="kpi-body"><span class="kpi-label">Loading hotel metrics...</span></div></div>
+        <div class="kpi-card"><span class="kpi-label">Loading hotel metrics...</span></div>
       `;
       return;
     }
@@ -83,89 +83,243 @@ export class PmsRenderer {
     const roomsById = new Map(rooms.map((r) => [r.room_id, r]));
     const totalRooms = rooms.length || 23;
     const availableRooms = rooms.filter((r) => r.status === 'AVAILABLE').length;
+    const occupiedRooms = rooms.filter((r) => r.status === 'OCCUPIED').length;
+    const attentionRooms = rooms.filter((r) =>
+      ['DIRTY', 'CLEANING', 'MAINTENANCE'].includes(r.status)
+    ).length;
+    const occupancyPct = Math.round((occupiedRooms / totalRooms) * 100);
+
     const activeReservations = reservations.filter((r) => r.status !== 'CANCELLED');
     const reservedCount = reservations.filter((r) => r.status === 'RESERVED').length;
     const checkedInCount = reservations.filter((r) => r.status === 'CHECKED_IN').length;
-    const checkedOutCount = reservations.filter((r) => r.status === 'CHECKED_OUT').length;
-    const uniqueCustomers = new Set(activeReservations.map((r) => r.customer_id)).size;
     const confirmedRevenue = activeReservations.reduce((sum, r) => {
       const nb = normalizeBooking(r, roomsById);
       return sum + (nb.estimatedTotal || 0);
     }, 0);
 
     container.innerHTML = `
-      <div class="kpi-card tint-cyan">
+      <div class="kpi-card tint-brass">
         <div class="kpi-card-top">
+          <span class="kpi-label">Occupancy Rate</span>
           <div class="kpi-icon-tile" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="9" />
-              <polyline points="12 7 12 12 15 15" />
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 7v11m0-4h18m0 4v-8a2 2 0 0 0-2-2H9v6" />
+              <circle cx="6" cy="11" r="1" />
             </svg>
           </div>
         </div>
-        <div class="kpi-body">
-          <span class="kpi-label">Scheduled Check-In</span>
-          <span class="kpi-value">${reservedCount}</span>
+        <div class="kpi-value">${occupancyPct}%</div>
+        <div class="kpi-footer">
+          <span class="kpi-meta">${occupiedRooms} of ${totalRooms} rooms occupied</span>
+          <button type="button" class="kpi-link-btn" data-kpi-action="occupied">View</button>
         </div>
-        <span class="kpi-meta">Available Rooms: ${availableRooms} / ${totalRooms}</span>
       </div>
 
-      <div class="kpi-card tint-green">
+      <div class="kpi-card tint-emerald">
         <div class="kpi-card-top">
+          <span class="kpi-label">Scheduled Arrivals</span>
           <div class="kpi-icon-tile" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-              <polyline points="16 17 21 12 16 7" />
-              <line x1="21" y1="12" x2="9" y2="12" />
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
             </svg>
           </div>
         </div>
-        <div class="kpi-body">
-          <span class="kpi-label">In-House &amp; Checked-Out</span>
-          <span class="kpi-value">${checkedInCount + checkedOutCount}</span>
+        <div class="kpi-value">${reservedCount}</div>
+        <div class="kpi-footer">
+          <span class="kpi-meta">${availableRooms} clean rooms ready</span>
+          <button type="button" class="kpi-link-btn" data-kpi-action="arrivals">View</button>
         </div>
-        <span class="kpi-meta">In-House: ${checkedInCount} &bull; Completed: ${checkedOutCount}</span>
       </div>
 
-      <div class="kpi-card tint-pink">
+      <div class="kpi-card tint-steel">
         <div class="kpi-card-top">
+          <span class="kpi-label">Booked Revenue (HKD)</span>
           <div class="kpi-icon-tile" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-            </svg>
-          </div>
-        </div>
-        <div class="kpi-body">
-          <span class="kpi-label">Unique Booked Customers</span>
-          <span class="kpi-value">${uniqueCustomers}</span>
-        </div>
-        <span class="kpi-meta">Active Reservations: ${activeReservations.length}</span>
-      </div>
-
-      <div class="kpi-card tint-amber">
-        <div class="kpi-card-top">
-          <div class="kpi-icon-tile" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="12" y1="1" x2="12" y2="23" />
               <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
             </svg>
           </div>
         </div>
-        <div class="kpi-body">
-          <span class="kpi-label">Total Booked Amount</span>
-          <span class="kpi-value">$${confirmedRevenue.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>
+        <div class="kpi-value">$${confirmedRevenue.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</div>
+        <div class="kpi-footer">
+          <span class="kpi-meta">${checkedInCount} in-house &bull; ${activeReservations.length} active</span>
+          <button type="button" class="kpi-link-btn" data-kpi-action="rates">Quote</button>
         </div>
-        <span class="kpi-meta">Currency: HKD (${reservations.length} records)</span>
+      </div>
+
+      <div class="kpi-card tint-rose">
+        <div class="kpi-card-top">
+          <span class="kpi-label">Housekeeping Queue</span>
+          <div class="kpi-icon-tile" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-value">${attentionRooms}</div>
+        <div class="kpi-footer">
+          <span class="kpi-meta">Dirty, cleaning, or maintenance</span>
+          <button type="button" class="kpi-link-btn" data-kpi-action="housekeeping">View</button>
+        </div>
       </div>
     `;
+
+    container.querySelectorAll('.kpi-link-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.kpiAction;
+        if (action === 'occupied') {
+          this.app.navigateWithFilter('page-rooms', { roomStatus: 'OCCUPIED', roomType: '', roomSearch: '' });
+        } else if (action === 'arrivals') {
+          this.app.navigateWithFilter('page-bookings', { reservationStatus: 'RESERVED', reservationRoomType: '', reservationSearch: '' });
+        } else if (action === 'rates') {
+          this.app.switchPage('page-rates');
+        } else if (action === 'housekeeping') {
+          this.app.navigateWithFilter('page-rooms', { roomStatus: 'DIRTY', roomType: '', roomSearch: '' });
+        }
+      });
+    });
   }
 
   renderDashboardCalendarAndOverview(state) {
+    this.renderAnalyticsRow(state);
     this.renderCalendarPanel(state);
     this.renderOverviewRightColumn(state);
+  }
+
+  renderAnalyticsRow(state) {
+    const container = document.getElementById('dashboard-analytics-row');
+    if (!container) return;
+
+    const { rooms, reservations } = state;
+    const totalRooms = rooms.length || 23;
+    const occupiedRooms = rooms.filter((r) => r.status === 'OCCUPIED').length;
+    const availableRooms = rooms.filter((r) => r.status === 'AVAILABLE').length;
+    const housekeepingRooms = rooms.filter((r) => r.status === 'DIRTY' || r.status === 'CLEANING').length;
+    const maintenanceRooms = rooms.filter((r) => r.status === 'MAINTENANCE').length;
+
+    const activeCount = reservations.filter((r) => r.status !== 'CANCELLED').length;
+    const checkInByDay = [0, 0, 0, 0, 0, 0, 0];
+    const checkOutByDay = [0, 0, 0, 0, 0, 0, 0];
+    reservations.forEach((r) => {
+      if (r.status === 'CANCELLED') return;
+      if (r.check_in) {
+        const dIn = new Date(`${r.check_in}T00:00:00`);
+        if (!Number.isNaN(dIn.getTime())) checkInByDay[dIn.getDay()] += 1;
+      }
+      if (r.check_out) {
+        const dOut = new Date(`${r.check_out}T00:00:00`);
+        if (!Number.isNaN(dOut.getTime())) checkOutByDay[dOut.getDay()] += 1;
+      }
+    });
+    const maxDayVal = Math.max(...checkInByDay, ...checkOutByDay, 1);
+
+    const barsHtml = WEEKDAY_SHORT.map((dayLabel, idx) => {
+      const ciCount = checkInByDay[idx];
+      const coCount = checkOutByDay[idx];
+      const ciHeight = Math.max(Math.round((ciCount / maxDayVal) * 114), 6);
+      const coHeight = Math.max(Math.round((coCount / maxDayVal) * 114), 6);
+      return `
+        <div class="bar-day-col" title="${dayLabel}: ${ciCount} Check-Ins, ${coCount} Check-Outs">
+          <div class="bar-pair">
+            <div class="bar-stick checkin" style="height: ${ciHeight}px;"></div>
+            <div class="bar-stick checkout" style="height: ${coHeight}px;"></div>
+          </div>
+          <span class="bar-day-label">${dayLabel}</span>
+        </div>
+      `;
+    }).join('');
+
+    // Room Status Snapshot Donut (radius=52, circumference=326.73)
+    const C = 326.73;
+    const roomSegs = [
+      { label: 'Occupied', count: occupiedRooms, color: 'var(--chart-occupied)' },
+      { label: 'Available', count: availableRooms, color: 'var(--chart-available)' },
+      { label: 'Housekeeping', count: housekeepingRooms, color: 'var(--chart-housekeeping)' },
+      { label: 'Maintenance', count: maintenanceRooms, color: 'var(--chart-maintenance)' },
+    ];
+    let offset = 0;
+    const donutCircles = roomSegs
+      .map((s) => {
+        if (s.count === 0) return '';
+        const len = (s.count / totalRooms) * C;
+        const dashArray = `${len.toFixed(2)} ${(C - len).toFixed(2)}`;
+        const dashOffset = (-offset).toFixed(2);
+        offset += len;
+        return `<circle cx="70" cy="70" r="52" fill="transparent" stroke="${s.color}" stroke-width="15" stroke-dasharray="${dashArray}" stroke-dashoffset="${dashOffset}" transform="rotate(-90 70 70)" />`;
+      })
+      .join('');
+
+    const legendRows = roomSegs
+      .map((s) => {
+        const pct = Math.round((s.count / totalRooms) * 100);
+        return `
+          <div class="snapshot-legend-row">
+            <span class="legend-item">
+              <span class="legend-swatch" style="background-color: ${s.color};"></span>
+              <span>${s.label}</span>
+            </span>
+            <span class="snapshot-legend-nums">
+              <strong>${s.count}</strong>
+              <span class="snapshot-pct">${pct}%</span>
+            </span>
+          </div>
+        `;
+      })
+      .join('');
+
+    container.innerHTML = `
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Weekly Check-Ins vs. Check-Outs</h2>
+            <p class="panel-subtitle">Distribution of non-cancelled reservations by day of week</p>
+          </div>
+        </div>
+        <div class="chart-headline">
+          <span class="chart-big-num">${activeCount}</span>
+          <span class="chart-big-sub">active bookings across ${totalRooms} rooms</span>
+        </div>
+        <div class="chart-legend-row">
+          <span class="legend-item">
+            <span class="legend-swatch" style="background-color: var(--chart-checkin);"></span>
+            <span>Check-Ins</span>
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch" style="background-color: var(--chart-checkout);"></span>
+            <span>Check-Outs</span>
+          </span>
+        </div>
+        <div class="bar-columns-grid" role="img" aria-label="Check-in and check-out volume by weekday">
+          ${barsHtml}
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Room Status Snapshot</h2>
+            <p class="panel-subtitle">Live inventory breakdown</p>
+          </div>
+        </div>
+        <div class="snapshot-donut-layout">
+          <svg class="snapshot-ring-svg" width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="Room status distribution chart">
+            <circle cx="70" cy="70" r="52" fill="transparent" stroke="var(--bg-elevated)" stroke-width="15" />
+            ${donutCircles}
+            <text x="70" y="65" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-weight="600">Total Rooms</text>
+            <text x="70" y="84" text-anchor="middle" fill="var(--text-primary)" font-family="var(--font-display)" font-size="22" font-weight="700">${totalRooms}</text>
+          </svg>
+          <div class="snapshot-legend-list">
+            ${legendRows}
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   renderCalendarPanel(state) {
@@ -383,191 +537,97 @@ export class PmsRenderer {
     if (!container) return;
 
     const { rooms, reservations } = state;
-    const totalRooms = rooms.length || 23;
-    const availableRooms = rooms.filter((r) => r.status === 'AVAILABLE').length;
-    const occupiedRooms = rooms.filter((r) => r.status === 'OCCUPIED').length;
-    const housekeepingRooms = rooms.filter((r) => r.status === 'DIRTY' || r.status === 'CLEANING').length;
-    const unavailableRooms = totalRooms - availableRooms;
-
-    const availPercent = Math.round((availableRooms / totalRooms) * 100);
-    const unavailPercent = Math.round((unavailableRooms / totalRooms) * 100);
-
-    const totalRes = Math.max(reservations.length, 1);
-    const resReserved = reservations.filter((r) => r.status === 'RESERVED').length;
-    const resCheckedIn = reservations.filter((r) => r.status === 'CHECKED_IN').length;
-    const resCheckedOut = reservations.filter((r) => r.status === 'CHECKED_OUT').length;
-    const resCancelled = reservations.filter((r) => r.status === 'CANCELLED').length;
-
     const roomsById = new Map(rooms.map((r) => [r.room_id, r]));
-    const activeSales = reservations
-      .filter((r) => r.status !== 'CANCELLED')
-      .reduce((acc, r) => acc + (normalizeBooking(r, roomsById).estimatedTotal || 0), 0);
 
-    // Compute SVG Donut segments (circumference = 2 * pi * 42 = 263.89)
-    const C = 263.89;
-    const segs = [
-      { count: resReserved, color: 'var(--chart-reserved)' },
-      { count: resCheckedIn, color: 'var(--chart-checkin)' },
-      { count: resCheckedOut, color: 'var(--chart-completed)' },
-      { count: resCancelled, color: 'var(--chart-checkout)' },
-    ];
-    let offset = 0;
-    const circlesHtml = segs
-      .map((s) => {
-        const len = (s.count / totalRes) * C;
-        const dashArray = `${len.toFixed(2)} ${(C - len).toFixed(2)}`;
-        const dashOffset = (-offset).toFixed(2);
-        offset += len;
-        if (s.count === 0) return '';
-        return `<circle cx="56" cy="56" r="42" fill="transparent" stroke="${s.color}" stroke-width="14" stroke-dasharray="${dashArray}" stroke-dashoffset="${dashOffset}" transform="rotate(-90 56 56)" />`;
-      })
-      .join('');
+    // 1. Recent Front Desk Activity (latest 4 real reservations by bookingId desc)
+    const recentItems = [...reservations]
+      .sort((a, b) => (b.booking_id ?? b.id ?? 0) - (a.booking_id ?? a.id ?? 0))
+      .slice(0, 4)
+      .map((r) => normalizeBooking(r, roomsById));
 
-    // Compute Check-In vs Check-Out activity by weekday (Sun=0 .. Sat=6) from real bookings
-    const checkInByDay = [0, 0, 0, 0, 0, 0, 0];
-    const checkOutByDay = [0, 0, 0, 0, 0, 0, 0];
-    reservations.forEach((r) => {
-      if (r.status === 'CANCELLED') return;
-      if (r.check_in) {
-        const dIn = new Date(`${r.check_in}T00:00:00`);
-        if (!Number.isNaN(dIn.getTime())) checkInByDay[dIn.getDay()] += 1;
+    const activityHtml =
+      recentItems.length === 0
+        ? `<div class="state-box"><h4>No recent reservations</h4><p>New reservations will appear here automatically.</p></div>`
+        : recentItems
+            .map((nb) => {
+              const badgeClass = `badge-${nb.status.toLowerCase()}`;
+              const guestLabel = nb.customerName || `Guest #${nb.customerId}`;
+              const initials = guestLabel
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((w) => w[0] || '')
+                .join('')
+                .toUpperCase();
+              return `
+                <div class="activity-item">
+                  <div class="activity-item-left">
+                    <span class="activity-avatar" aria-hidden="true">${escapeHtml(initials || 'BK')}</span>
+                    <div>
+                      <div class="activity-title">${escapeHtml(guestLabel)} &bull; Room ${escapeHtml(nb.roomNo)}</div>
+                      <div class="activity-meta">Booking ${escapeHtml(nb.displayId)} &bull; ${escapeHtml(nb.checkIn)} to ${escapeHtml(nb.checkOut)}</div>
+                    </div>
+                  </div>
+                  <span class="status-badge ${badgeClass}">${escapeHtml(nb.status)}</span>
+                </div>
+              `;
+            })
+            .join('');
+
+    // 2. Floor Readiness Breakdown (real rooms grouped by floor, clickable to filter Room List)
+    const floorMap = new Map();
+    rooms.forEach((r) => {
+      const floorKey = r.floor ?? Math.floor(parseInt(r.room_no, 10) / 100) ?? 1;
+      if (!floorMap.has(floorKey)) {
+        floorMap.set(floorKey, { floor: floorKey, total: 0, available: 0, occupied: 0 });
       }
-      if (r.check_out) {
-        const dOut = new Date(`${r.check_out}T00:00:00`);
-        if (!Number.isNaN(dOut.getTime())) checkOutByDay[dOut.getDay()] += 1;
-      }
+      const entry = floorMap.get(floorKey);
+      entry.total += 1;
+      if (r.status === 'AVAILABLE') entry.available += 1;
+      if (r.status === 'OCCUPIED') entry.occupied += 1;
     });
-    const maxDayVal = Math.max(...checkInByDay, ...checkOutByDay, 1);
+    const floors = [...floorMap.values()].sort((a, b) => a.floor - b.floor);
 
-    const barsHtml = WEEKDAY_SHORT.map((dayLabel, idx) => {
-      const ciCount = checkInByDay[idx];
-      const coCount = checkOutByDay[idx];
-      const ciHeight = Math.max(Math.round((ciCount / maxDayVal) * 92), 6);
-      const coHeight = Math.max(Math.round((coCount / maxDayVal) * 92), 6);
-      return `
-        <div class="bar-day-col" title="${dayLabel}: ${ciCount} Check-Ins, ${coCount} Check-Outs">
-          <div class="bar-pair">
-            <div class="bar-stick checkin" style="height: ${ciHeight}px;"></div>
-            <div class="bar-stick checkout" style="height: ${coHeight}px;"></div>
-          </div>
-          <span class="bar-day-label">${dayLabel}</span>
-        </div>
-      `;
-    }).join('');
+    const floorsHtml =
+      floors.length === 0
+        ? `<p class="panel-subtitle">Waiting for room inventory data...</p>`
+        : floors
+            .map((f) => {
+              const readyPct = Math.round((f.available / Math.max(f.total, 1)) * 100);
+              return `
+                <button type="button" class="floor-row-btn" data-floor="${f.floor}">
+                  <div class="floor-row-top">
+                    <span class="floor-row-name">Floor ${f.floor}</span>
+                    <span class="floor-row-stats">${f.available}/${f.total} ready &bull; ${readyPct}%</span>
+                  </div>
+                  <div class="progress-track" role="progressbar" aria-valuenow="${readyPct}" aria-valuemin="0" aria-valuemax="100" aria-label="Floor ${f.floor} readiness">
+                    <div class="progress-fill" style="width: ${readyPct}%;"></div>
+                  </div>
+                </button>
+              `;
+            })
+            .join('');
 
     container.innerHTML = `
       <div class="panel-card">
         <div class="panel-header">
           <div>
-            <h3 class="panel-title">Reservation Stats &amp; Schedule Breakdown</h3>
-            <p class="panel-subtitle">Status distribution and weekly arrival/departure volume</p>
+            <h2 class="panel-title">Recent Front Desk Activity</h2>
+            <p class="panel-subtitle">Latest reservation records from hotel_hk</p>
           </div>
+          <button type="button" class="kpi-link-btn" id="jump-to-bookings-btn">View all</button>
         </div>
-
-        <div class="stats-charts-split">
-          <div class="donut-box">
-            <div class="donut-ring-wrap">
-              <svg width="112" height="112" viewBox="0 0 112 112" role="img" aria-label="Reservations breakdown donut chart">
-                <circle cx="56" cy="56" r="42" fill="transparent" stroke="var(--bg-elevated)" stroke-width="14" />
-                ${circlesHtml}
-                <text x="56" y="53" text-anchor="middle" fill="var(--text-primary)" font-family="var(--font-display)" font-size="18" font-weight="700">${reservations.length}</text>
-                <text x="56" y="68" text-anchor="middle" fill="var(--text-muted)" font-size="9" font-weight="600">Bookings</text>
-              </svg>
-              <div class="donut-legend">
-                <div class="legend-item">
-                  <span class="legend-swatch" style="background-color: var(--chart-reserved);"></span>
-                  <span>Reserved (${resReserved})</span>
-                </div>
-                <div class="legend-item">
-                  <span class="legend-swatch" style="background-color: var(--chart-checkin);"></span>
-                  <span>Checked In (${resCheckedIn})</span>
-                </div>
-                <div class="legend-item">
-                  <span class="legend-swatch" style="background-color: var(--chart-completed);"></span>
-                  <span>Checked Out (${resCheckedOut})</span>
-                </div>
-                <div class="legend-item">
-                  <span class="legend-swatch" style="background-color: var(--chart-checkout);"></span>
-                  <span>Cancelled (${resCancelled})</span>
-                </div>
-              </div>
-            </div>
-            <div class="donut-total-sales">
-              <strong>$${activeSales.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} HKD</strong>
-              <span>Active Booked Sales Value</span>
-            </div>
-          </div>
-
-          <div class="bar-chart-box">
-            <div class="bar-chart-legend">
-              <div class="legend-item">
-                <span class="legend-swatch" style="background-color: var(--chart-checkin);"></span>
-                <span>Check In: <strong>${resReserved + resCheckedIn}</strong></span>
-              </div>
-              <div class="legend-item">
-                <span class="legend-swatch" style="background-color: var(--chart-checkout);"></span>
-                <span>Check Out: <strong>${resCheckedOut}</strong></span>
-              </div>
-            </div>
-            <div class="bar-columns-grid" role="img" aria-label="Check-in and check-out counts by day of week">
-              ${barsHtml}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="emerald-banners-grid">
-        <div class="emerald-banner">
-          <div class="emerald-banner-top">
-            <span class="emerald-banner-label">Available Room Today</span>
-            <span class="emerald-banner-val">${availableRooms}</span>
-          </div>
-          <div class="progress-track" role="progressbar" aria-valuenow="${availPercent}" aria-valuemin="0" aria-valuemax="100" aria-label="Available rooms percentage">
-            <div class="progress-fill" style="width: ${availPercent}%;"></div>
-          </div>
-        </div>
-
-        <div class="emerald-banner">
-          <div class="emerald-banner-top">
-            <span class="emerald-banner-label">Occupied &amp; Offline Today</span>
-            <span class="emerald-banner-val">${unavailableRooms}</span>
-          </div>
-          <div class="progress-track" role="progressbar" aria-valuenow="${unavailPercent}" aria-valuemin="0" aria-valuemax="100" aria-label="Unavailable rooms percentage">
-            <div class="progress-fill" style="width: ${unavailPercent}%;"></div>
-          </div>
-        </div>
+        <div class="activity-feed">${activityHtml}</div>
       </div>
 
       <div class="panel-card">
-        <div class="summary-mini-grid">
-          <div class="summary-mini-cell">
-            <strong>${totalRooms}</strong>
-            <span>Total Rooms</span>
-          </div>
-          <div class="summary-mini-cell">
-            <strong>${availableRooms}</strong>
-            <span>Ready Clean</span>
-          </div>
-          <div class="summary-mini-cell">
-            <strong>${housekeepingRooms}</strong>
-            <span>Housekeeping</span>
-          </div>
-          <div class="summary-mini-cell">
-            <strong>${occupiedRooms}</strong>
-            <span>Occupied Now</span>
-          </div>
-        </div>
-
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-subtle);">
+        <div class="panel-header">
           <div>
-            <strong style="font-size: 0.9rem; color: var(--text-primary); display: block;">Manage Rooms &amp; Ledger</strong>
-            <span style="font-size: 0.78rem; color: var(--text-muted);">Inspect full reservation records or ask the Assistant to book</span>
+            <h2 class="panel-title">Floor Readiness</h2>
+            <p class="panel-subtitle">Click any floor to filter Room Inventory</p>
           </div>
-          <div class="action-btn-group">
-            <button type="button" class="btn btn-compact" id="jump-to-bookings-btn">Open Bookings</button>
-            <button type="button" class="btn btn-primary btn-compact" id="jump-to-rooms-btn">Open Room List</button>
-          </div>
+          <button type="button" class="kpi-link-btn" id="jump-to-rooms-btn">All rooms</button>
         </div>
+        <div class="floor-list">${floorsHtml}</div>
       </div>
     `;
 
@@ -575,7 +635,17 @@ export class PmsRenderer {
       this.app.switchPage('page-bookings');
     });
     document.getElementById('jump-to-rooms-btn')?.addEventListener('click', () => {
-      this.app.switchPage('page-rooms');
+      this.app.navigateWithFilter('page-rooms', { roomStatus: '', roomType: '', roomSearch: '' });
+    });
+    container.querySelectorAll('.floor-row-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const floor = btn.dataset.floor;
+        this.app.navigateWithFilter('page-rooms', {
+          roomStatus: '',
+          roomType: '',
+          roomSearch: `floor ${floor}`,
+        });
+      });
     });
   }
 
@@ -642,52 +712,158 @@ export class PmsRenderer {
       return;
     }
 
-    container.innerHTML = filtered
-      .map((room) => {
-        const badgeClass = `badge-${room.status.toLowerCase()}`;
-        const canClean = room.status === 'DIRTY';
-        const canMarkReady = room.status === 'CLEANING';
+    const TYPE_ORDER = ['SINGLE', 'STANDARD', 'DELUXE', 'SUITE', 'EXECUTIVE_SUITE'];
+    const TYPE_DESCRIPTIONS = {
+      SINGLE: 'Compact solo accommodation with essential work desk',
+      STANDARD: 'Comfortable stay for couples or business travellers',
+      DELUXE: 'Spacious layout with elevated finishes and lounge seating',
+      SUITE: 'Separate living area, priority service, and panoramic views',
+      EXECUTIVE_SUITE: 'Flagship suite with executive lounge access and dining space',
+    };
+
+    const groupedMap = new Map();
+    filtered.forEach((room) => {
+      const key = room.room_type || 'STANDARD';
+      if (!groupedMap.has(key)) {
+        groupedMap.set(key, []);
+      }
+      groupedMap.get(key).push(room);
+    });
+
+    const sortedTypes = [...groupedMap.keys()].sort((a, b) => {
+      const ia = TYPE_ORDER.indexOf(a);
+      const ib = TYPE_ORDER.indexOf(b);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
+
+    const isStaff = state.currentRole === 'receptionist' || state.currentRole === 'manager';
+    const today = new Date();
+    const twoDays = new Date(today);
+    twoDays.setDate(today.getDate() + 2);
+    const ciIso = toIsoDate(today.getFullYear(), today.getMonth(), today.getDate());
+    const coIso = toIsoDate(twoDays.getFullYear(), twoDays.getMonth(), twoDays.getDate());
+
+    container.innerHTML = sortedTypes
+      .map((typeKey) => {
+        const typeRooms = groupedMap.get(typeKey);
+        const displayName = typeKey
+          .toLowerCase()
+          .replace(/_/g, ' ')
+          .replace(/\b\w/g, (c) => c.toUpperCase());
+        const desc = TYPE_DESCRIPTIONS[typeKey] || 'Assigned automatically at check-in';
+
+        const availCount = typeRooms.filter((r) => r.status === 'AVAILABLE').length;
+        const occCount = typeRooms.filter((r) => r.status === 'OCCUPIED').length;
+        const hkCount = typeRooms.filter((r) => r.status === 'DIRTY' || r.status === 'CLEANING').length;
+        const maintCount = typeRooms.filter((r) => r.status === 'MAINTENANCE').length;
+
+        const prices = typeRooms.map((r) => parseFloat(r.base_price)).filter((n) => !Number.isNaN(n));
+        const minPrice = prices.length ? Math.min(...prices) : 0;
+        const maxPrice = prices.length ? Math.max(...prices) : 0;
+        const priceLabel =
+          minPrice === maxPrice ? `$${minPrice.toFixed(0)}` : `$${minPrice.toFixed(0)}-$${maxPrice.toFixed(0)}`;
+
+        const maxOcc = Math.max(...typeRooms.map((r) => Number(r.max_occupancy) || 2));
+        const floors = [...new Set(typeRooms.map((r) => r.floor))].sort((a, b) => a - b);
+        const floorText =
+          floors.length > 1 ? `Floors ${floors[0]}-${floors[floors.length - 1]}` : `Floor ${floors[0] ?? 1}`;
+
+        const availBadgeClass = availCount > 0 ? 'badge-available' : 'badge-dirty';
+        const availBadgeText = availCount > 0 ? `${availCount} Available` : 'None Ready';
+
+        const staffUnitsHtml = isStaff
+          ? `
+            <details class="unit-drawer">
+              <summary>Manage Individual Units (${typeRooms.length})</summary>
+              <div class="unit-list">
+                ${typeRooms
+                  .map((r) => {
+                    const bClass = `badge-${r.status.toLowerCase()}`;
+                    const canClean = r.status === 'DIRTY';
+                    const canReady = r.status === 'CLEANING';
+                    return `
+                      <div class="unit-row">
+                        <span class="unit-row-info">
+                          <strong>#${escapeHtml(r.room_no)}</strong>
+                          <span style="color: var(--text-muted);">F${escapeHtml(r.floor)}</span>
+                        </span>
+                        <div class="action-btn-group">
+                          <span class="status-badge ${bClass}">${escapeHtml(r.status)}</span>
+                          ${
+                            canClean
+                              ? `<button type="button" class="btn btn-compact clean-room-btn" data-id="${r.room_id}" data-no="${escapeHtml(r.room_no)}">Clean</button>`
+                              : ''
+                          }
+                          ${
+                            canReady
+                              ? `<button type="button" class="btn btn-success btn-compact ready-room-btn" data-id="${r.room_id}" data-no="${escapeHtml(r.room_no)}">Ready</button>`
+                              : ''
+                          }
+                        </div>
+                      </div>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </details>
+          `
+          : '';
 
         return `
-          <article class="room-card" data-room-id="${room.room_id}">
+          <article class="room-card" data-room-type="${escapeHtml(typeKey)}">
             <div class="room-card-top">
               <div>
-                <h3 class="room-card-title">Room ${escapeHtml(room.room_no)}</h3>
-                <span class="room-card-category">${escapeHtml(room.room_type.replace('_', ' '))}</span>
+                <h3 class="room-card-title">${escapeHtml(displayName)}</h3>
+                <span class="room-card-category">${escapeHtml(desc)}</span>
               </div>
-              <span class="status-badge ${badgeClass}">${escapeHtml(room.status)}</span>
+              <span class="status-badge ${availBadgeClass}">${escapeHtml(availBadgeText)}</span>
             </div>
 
             <div class="room-specs">
               <div>
-                <span class="room-spec-label">Floor</span>
-                <span class="room-spec-val">Floor ${escapeHtml(room.floor)}</span>
+                <span class="room-spec-label">Inventory</span>
+                <span class="room-spec-val">${availCount} of ${typeRooms.length} ready</span>
               </div>
               <div>
-                <span class="room-spec-label">Max Guests</span>
-                <span class="room-spec-val">${escapeHtml(room.max_occupancy)} Guests</span>
+                <span class="room-spec-label">Capacity</span>
+                <span class="room-spec-val">Up to ${maxOcc} Guests</span>
               </div>
+              <div>
+                <span class="room-spec-label">Location</span>
+                <span class="room-spec-val">${escapeHtml(floorText)}</span>
+              </div>
+              <div>
+                <span class="room-spec-label">Assignment</span>
+                <span class="room-spec-val">Auto-assigned at check-in</span>
+              </div>
+            </div>
+
+            <div class="status-breakdown-row">
+              ${occCount > 0 ? `<span class="status-badge badge-occupied">${occCount} Occupied</span>` : ''}
+              ${hkCount > 0 ? `<span class="status-badge badge-cleaning">${hkCount} Housekeeping</span>` : ''}
+              ${maintCount > 0 ? `<span class="status-badge badge-maintenance">${maintCount} Maintenance</span>` : ''}
             </div>
 
             <div class="room-card-bottom">
               <div>
-                <span class="room-rate-val">$${parseFloat(room.base_price).toFixed(0)}</span>
+                <span class="room-rate-val">${priceLabel}</span>
                 <span class="room-rate-unit">HKD / night</span>
               </div>
               <div class="action-btn-group">
-                ${
-                  canClean
-                    ? `<button type="button" class="btn btn-compact clean-room-btn" data-id="${room.room_id}" data-no="${escapeHtml(room.room_no)}">Start Cleaning</button>`
-                    : ''
-                }
-                ${
-                  canMarkReady
-                    ? `<button type="button" class="btn btn-success btn-compact ready-room-btn" data-id="${room.room_id}" data-no="${escapeHtml(room.room_no)}">Mark Available</button>`
-                    : ''
-                }
-                <button type="button" class="btn btn-compact ask-room-btn" data-no="${escapeHtml(room.room_no)}">Ask Assistant</button>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-compact book-type-btn"
+                  data-type="${escapeHtml(displayName)}"
+                  data-guests="${Math.min(maxOcc, 2)}"
+                  data-in="${ciIso}"
+                  data-out="${coIso}"
+                >
+                  Book ${escapeHtml(displayName)}
+                </button>
               </div>
             </div>
+
+            ${staffUnitsHtml}
           </article>
         `;
       })
@@ -707,10 +883,10 @@ export class PmsRenderer {
       });
     });
 
-    container.querySelectorAll('.ask-room-btn').forEach((btn) => {
+    container.querySelectorAll('.book-type-btn').forEach((btn) => {
       btn.addEventListener('click', (e) => {
-        const roomNo = e.currentTarget.dataset.no;
-        this.app.openChatAndSend(`Check details and availability for Room ${roomNo}.`);
+        const { type, guests, in: ci, out: co } = e.currentTarget.dataset;
+        this.app.openChatAndSend(`Book a ${type} room for ${guests} guests from ${ci} to ${co}.`);
       });
     });
   }

@@ -59,5 +59,5 @@ def get_local_ollama_model(
         base_url=chosen_base_url,
         temperature=temperature,
         num_ctx=chosen_num_ctx,
-        reasoning=True,
+        reasoning=False,
     )

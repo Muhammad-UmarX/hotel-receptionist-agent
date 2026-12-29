@@ -34,6 +34,25 @@ from app.schemas.chat import (
 router = APIRouter(prefix="/chat", tags=["Agent / Chat"])
 
 
+def _extract_text_content(content: Any) -> str:
+    """Extract clean natural-language text from string or structured LLM content blocks."""
+    if not content:
+        return ""
+    if isinstance(content, str):
+        return content.strip()
+    if isinstance(content, list):
+        parts: list[str] = []
+        for item in content:
+            if isinstance(item, dict):
+                block_type = item.get("type")
+                if block_type in (None, "text") and isinstance(item.get("text"), str):
+                    parts.append(item["text"])
+            elif isinstance(item, str):
+                parts.append(item)
+        return "".join(parts).strip()
+    return str(content).strip()
+
+
 def _resolve_actor(
     explicit_actor: Actor | None,
     customer_id: int | None = None,
@@ -100,17 +119,9 @@ async def chat_with_agent(
 
     for msg in messages:
         if isinstance(msg, AIMessage):
-            if msg.content:
-                if isinstance(msg.content, list):
-                    text_parts = [
-                        item.get("text", "") if isinstance(item, dict) else str(item)
-                        for item in msg.content
-                    ]
-                    clean_text = "".join(text_parts).strip()
-                    if clean_text:
-                        reply_text = clean_text
-                else:
-                    reply_text = str(msg.content)
+            clean_text = _extract_text_content(msg.content)
+            if clean_text:
+                reply_text = clean_text
             if msg.tool_calls:
                 for tc in msg.tool_calls:
                     tools_called.append(tc.get("name", "unknown_tool"))
@@ -230,8 +241,9 @@ async def submit_approval(
 
     for msg in messages:
         if isinstance(msg, AIMessage):
-            if msg.content:
-                reply_text = str(msg.content)
+            clean_text = _extract_text_content(msg.content)
+            if clean_text:
+                reply_text = clean_text
             if msg.tool_calls:
                 for tc in msg.tool_calls:
                     tools_called.append(tc.get("name", "unknown_tool"))
@@ -287,7 +299,7 @@ def get_chat_history(
         history_items.append(
             ChatMessageDTO(
                 role=role_type,  # type: ignore[arg-type]
-                content=str(msg.content),
+                content=_extract_text_content(msg.content),
                 tool_calls=tool_calls,
             )
         )

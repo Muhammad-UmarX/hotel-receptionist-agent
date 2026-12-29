@@ -1,0 +1,10 @@
+FROM mysql:8.0
+
+# Bake base schema, triggers, procedures, views, and seed data into the image
+# so the database container is self-contained on any device without copying SQL files.
+COPY hotel-management-database-main/00_schema.sql \
+     hotel-management-database-main/01_triggers.sql \
+     hotel-management-database-main/02_procedures.sql \
+     hotel-management-database-main/03_views.sql \
+     hotel-management-database-main/04_seed_data.sql \
+     /docker-entrypoint-initdb.d/

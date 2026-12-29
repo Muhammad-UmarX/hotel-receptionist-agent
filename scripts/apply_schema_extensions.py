@@ -17,7 +17,7 @@ import sys
 # Allow running from project root
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import mysql.connector
+import pymysql
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -125,7 +125,7 @@ def index_exists(cursor, table: str, index_name: str) -> bool:
 
 
 def apply_extensions() -> None:
-    conn = mysql.connector.connect(**DB_CONFIG)
+    conn = pymysql.connect(**DB_CONFIG)
     cursor = conn.cursor()
 
     print("=" * 60)

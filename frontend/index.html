@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Grand Hotel HK - Front Desk PMS &amp; Booking Calendar</title>
+  <title>Grand Hotel HK - Front Desk PMS</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,63 +12,88 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="css/variables.css?v=20261215d" />
-  <link rel="stylesheet" href="css/layout.css?v=20261215d" />
-  <link rel="stylesheet" href="css/components.css?v=20261215d" />
+  <link rel="stylesheet" href="css/variables.css?v=20261228d" />
+  <link rel="stylesheet" href="css/layout.css?v=20261228d" />
+  <link rel="stylesheet" href="css/components.css?v=20261228d" />
 </head>
 <body>
   <div class="app-shell">
+    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
     <aside class="sidebar" id="app-sidebar" aria-label="Primary Sidebar">
       <div class="sidebar-brand">
-        <span class="brand-mark" aria-hidden="true">HK</span>
-        <div class="brand-text">
-          <span class="brand-title">Grand Hotel HK</span>
-          <span class="brand-subtitle">Hotel Admin PMS</span>
+        <div class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true">HK</span>
+          <div class="brand-text">
+            <span class="brand-title">Grand Hotel HK</span>
+            <span class="brand-subtitle">Front Desk Console</span>
+          </div>
         </div>
       </div>
 
+      <div class="sidebar-search-wrap">
+        <div class="global-search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <label for="global-search-input" class="sr-only">Quick search rooms and bookings</label>
+          <input
+            type="text"
+            id="global-search-input"
+            class="global-search-input"
+            placeholder="Search rooms, guests..."
+            autocomplete="off"
+          />
+          <span class="kbd-hint" aria-hidden="true">Ctrl+K</span>
+        </div>
+        <div class="global-search-results" id="global-search-results" role="listbox" aria-label="Search results"></div>
+      </div>
+
       <nav class="sidebar-nav" aria-label="Hotel PMS Pages">
-        <span class="sidebar-section-label">Hotel Dashboard</span>
+        <span class="sidebar-section-label">Daily Operations</span>
 
         <button type="button" class="nav-item active" data-page="page-dashboard" aria-current="page">
           <span class="nav-icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-              <line x1="16" y1="2" x2="16" y2="6" />
-              <line x1="8" y1="2" x2="8" y2="6" />
-              <line x1="3" y1="10" x2="21" y2="10" />
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
             </svg>
           </span>
-          <span class="nav-label">Dashboard &amp; Calendar</span>
-        </button>
-
-        <button type="button" class="nav-item" data-page="page-rooms">
-          <span class="nav-icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M3 7v11m0-4h18m0 4v-8a2 2 0 0 0-2-2H9v6" />
-              <circle cx="6" cy="11" r="1" />
-            </svg>
-          </span>
-          <span class="nav-label">Room List</span>
-          <span class="nav-badge" id="nav-rooms-count">23</span>
+          <span class="nav-label">Dashboard</span>
         </button>
 
         <button type="button" class="nav-item" data-page="page-bookings">
           <span class="nav-icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
               <polyline points="14 2 14 8 20 8" />
               <line x1="16" y1="13" x2="8" y2="13" />
               <line x1="16" y1="17" x2="8" y2="17" />
             </svg>
           </span>
-          <span class="nav-label">Bookings</span>
+          <span class="nav-label">Reservations</span>
           <span class="nav-badge" id="nav-bookings-count">0</span>
         </button>
 
+        <button type="button" class="nav-item" data-page="page-rooms">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 7v11m0-4h18m0 4v-8a2 2 0 0 0-2-2H9v6" />
+              <circle cx="6" cy="11" r="1" />
+            </svg>
+          </span>
+          <span class="nav-label">Room Inventory</span>
+          <span class="nav-badge" id="nav-rooms-count">23</span>
+        </button>
+
+        <span class="sidebar-section-label">Front Desk Tools</span>
+
         <button type="button" class="nav-item" data-page="page-rates">
           <span class="nav-icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="4" y="2" width="16" height="20" rx="2" />
               <line x1="8" y1="6" x2="16" y2="6" />
               <line x1="8" y1="10" x2="16" y2="10" />
@@ -80,11 +105,15 @@
       </nav>
 
       <div class="sidebar-footer">
-        Hover or toggle rail to switch views
+        <span class="role-avatar" id="sidebar-role-avatar" aria-hidden="true">RC</span>
+        <div class="role-meta">
+          <span class="role-meta-name" id="sidebar-role-name">Receptionist</span>
+          <span class="role-meta-sub" id="sidebar-role-sub">Front Desk Staff</span>
+        </div>
       </div>
     </aside>
 
-    <div class="workspace-shell">
+    <div class="workspace-shell" id="workspace-shell">
       <header class="topbar">
         <div class="topbar-left">
           <button
@@ -92,30 +121,58 @@
             class="btn btn-icon-only"
             id="sidebar-toggle-btn"
             aria-label="Toggle navigation sidebar"
-            aria-expanded="false"
+            aria-expanded="true"
             aria-controls="app-sidebar"
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <line x1="3" y1="6" x2="21" y2="6" />
               <line x1="3" y1="12" x2="21" y2="12" />
               <line x1="3" y1="18" x2="21" y2="18" />
             </svg>
           </button>
-          <h1 class="page-heading" id="current-page-heading">Hotel Management Dashboard</h1>
+          <div class="breadcrumb" aria-label="Current location">
+            <span>Grand Hotel HK</span>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            <span class="breadcrumb-current" id="current-page-heading">Dashboard</span>
+          </div>
         </div>
 
         <div class="topbar-right">
           <div class="control-group">
             <label for="role-select" class="control-label">Role:</label>
             <select id="role-select" class="control-select">
-              <option value="receptionist">Receptionist (Staff)</option>
-              <option value="manager">Hotel Manager</option>
-              <option value="guest">Guest Account</option>
+              <option value="receptionist">Receptionist</option>
+              <option value="manager">Manager</option>
+              <option value="guest">Guest</option>
             </select>
           </div>
 
-          <button type="button" class="btn btn-compact" id="theme-toggle-btn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <div class="notif-wrap">
+            <button
+              type="button"
+              class="btn btn-icon-only notif-bell-btn"
+              id="notifications-btn"
+              aria-label="Open front desk notifications"
+              aria-expanded="false"
+              aria-controls="notifications-panel"
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              <span class="notif-count-badge" id="notif-badge" hidden>0</span>
+            </button>
+            <div class="notif-panel" id="notifications-panel" role="region" aria-label="Notifications">
+              <div class="notif-panel-header">
+                <span class="notif-panel-title">Notifications</span>
+                <button type="button" class="kpi-link-btn" id="notif-mark-all-btn">Mark all read</button>
+              </div>
+              <div class="notif-list" id="notif-list"></div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-compact" id="theme-toggle-btn" aria-label="Toggle color theme">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <circle cx="12" cy="12" r="5" />
               <line x1="12" y1="1" x2="12" y2="3" />
               <line x1="12" y1="21" x2="12" y2="23" />
@@ -127,13 +184,13 @@
             <span id="theme-toggle-label">Light Mode</span>
           </button>
 
-          <button type="button" class="btn btn-compact" id="refresh-btn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <button type="button" class="btn btn-compact" id="refresh-btn" aria-label="Sync database">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <polyline points="23 4 23 10 17 10" />
               <polyline points="1 20 1 14 7 14" />
               <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
             </svg>
-            <span>Sync DB</span>
+            <span class="hide-on-mobile">Sync</span>
           </button>
 
           <button
@@ -143,35 +200,57 @@
             aria-expanded="false"
             aria-controls="ai-chat-drawer"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
             </svg>
-            <span>Receptionist Assistant</span>
+            <span>Assistant</span>
           </button>
         </div>
       </header>
 
       <main class="main-content">
+        <!-- Shift Greeting, Live Clock & Quick Actions -->
+        <section class="shift-header" aria-label="Shift overview">
+          <div>
+            <h1 class="shift-greeting-title" id="shift-greeting-title">Good day, Receptionist</h1>
+            <p class="shift-greeting-meta" id="shift-greeting-meta">Grand Hotel HK &bull; Live Front Desk Operations</p>
+          </div>
+          <div class="shift-header-right">
+            <div class="live-clock-block" aria-live="off">
+              <span class="live-clock-label">Local Time</span>
+              <span class="live-clock-time" id="live-clock-time">--:--</span>
+            </div>
+            <div class="shift-quick-actions">
+              <button type="button" class="btn btn-compact" id="quick-checkin-btn">Check-in Guest</button>
+              <button type="button" class="btn btn-primary btn-compact" id="quick-booking-btn">New Booking</button>
+            </div>
+          </div>
+        </section>
+
         <section class="kpi-row" id="kpi-metrics-container" aria-label="Hotel Summary Metrics"></section>
 
-        <!-- Page 1: Main Dashboard with Booking Schedule Calendar -->
+        <!-- Page 1: Dashboard -->
         <section class="page-view active" id="page-dashboard" aria-label="Dashboard and Booking Schedule">
+          <!-- Row 1: Weekly Bookings Bar Chart + Room Status Snapshot Donut -->
+          <div class="analytics-row" id="dashboard-analytics-row"></div>
+
+          <!-- Row 2: Booking Schedule Calendar (Left) + Live Activity & Floor Readiness (Right) -->
           <div class="dashboard-split">
             <div class="panel-card">
               <div class="panel-header">
                 <div>
-                  <h2 class="panel-title">Recent Booking Schedule</h2>
+                  <h2 class="panel-title">Booking Schedule Calendar</h2>
                   <p class="panel-subtitle">Select any date to inspect scheduled check-ins and active stays</p>
                 </div>
                 <div class="calendar-controls">
                   <button type="button" class="btn btn-icon-only" id="cal-prev-btn" aria-label="Previous month">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                       <polyline points="15 18 9 12 15 6" />
                     </svg>
                   </button>
-                  <span class="calendar-month-label" id="calendar-month-label">November 2026</span>
+                  <span class="calendar-month-label" id="calendar-month-label">December 2026</span>
                   <button type="button" class="btn btn-icon-only" id="cal-next-btn" aria-label="Next month">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                       <polyline points="9 18 15 12 9 6" />
                     </svg>
                   </button>
@@ -194,7 +273,7 @@
               <div class="schedule-divider"></div>
 
               <div class="panel-header" style="margin-bottom: 12px;">
-                <h3 class="panel-title" id="schedule-list-heading" style="font-size: 1rem;">Upcoming &amp; In-House Booking Schedule</h3>
+                <h3 class="panel-title" id="schedule-list-heading" style="font-size: 0.96rem;">Upcoming &amp; In-House Stays</h3>
               </div>
 
               <div class="schedule-list" id="calendar-schedule-list"></div>
@@ -208,8 +287,8 @@
         <section class="page-view" id="page-rooms" aria-label="Room Inventory">
           <div class="toolbar-row">
             <div>
-              <h2 class="panel-title">Hotel Room Inventory (23 Rooms)</h2>
-              <p class="panel-subtitle">Filter by physical housekeeping status, category, or room number</p>
+              <h2 class="panel-title">Room Categories &amp; Availability</h2>
+              <p class="panel-subtitle">Rooms are grouped and booked by category; specific units are assigned at check-in</p>
             </div>
 
             <div class="filter-bar">
@@ -236,9 +315,9 @@
               </div>
 
               <div class="control-group">
-                <label for="filter-room-type" class="control-label">Room Type:</label>
+                <label for="filter-room-type" class="control-label">Category:</label>
                 <select id="filter-room-type" class="control-select">
-                  <option value="">All Room Types</option>
+                  <option value="">All Categories</option>
                   <option value="STANDARD">Standard</option>
                   <option value="DELUXE">Deluxe</option>
                   <option value="SUITE">Suite</option>
@@ -250,11 +329,11 @@
           <div class="rooms-grid" id="rooms-grid-container"></div>
         </section>
 
-        <!-- Page 3: Bookings Table -->
+        <!-- Page 3: Reservations Ledger -->
         <section class="page-view" id="page-bookings" aria-label="Current Reservations">
           <div class="toolbar-row">
             <div>
-              <h2 class="panel-title">Reservations &amp; Front Desk Operations</h2>
+              <h2 class="panel-title">Reservations Ledger</h2>
               <p class="panel-subtitle">Process guest check-ins, check-outs, and cancellations with confirmation</p>
             </div>
 
@@ -265,7 +344,7 @@
                   type="text"
                   id="search-bookings-input"
                   class="control-input"
-                  placeholder="Booking ID, Guest #, Guest name, Room #..."
+                  placeholder="Booking ID, guest, room..."
                 />
               </div>
 
@@ -281,9 +360,9 @@
               </div>
 
               <div class="control-group">
-                <label for="filter-res-room-type" class="control-label">Room Type:</label>
+                <label for="filter-res-room-type" class="control-label">Category:</label>
                 <select id="filter-res-room-type" class="control-select">
-                  <option value="">All Room Types</option>
+                  <option value="">All Categories</option>
                   <option value="STANDARD">Standard</option>
                   <option value="DELUXE">Deluxe</option>
                   <option value="SUITE">Suite</option>
@@ -318,7 +397,7 @@
               <div class="panel-header">
                 <div>
                   <h2 class="panel-title">Stay Availability &amp; Rate Calculator</h2>
-                  <p class="panel-subtitle">Query real-time availability and itemized 10% tax quotes</p>
+                  <p class="panel-subtitle">Query live availability and itemized 10% tax quotes</p>
                 </div>
               </div>
 
@@ -358,8 +437,8 @@
             <div class="panel-card">
               <div class="panel-header">
                 <div>
-                  <h2 class="panel-title">Hotel Policies &amp; Guest Information</h2>
-                  <p class="panel-subtitle">Grounded records from HOTEL_INFO table</p>
+                  <h2 class="panel-title">Hotel Policies &amp; Directory</h2>
+                  <p class="panel-subtitle">Grounded records from HOTEL_INFO</p>
                 </div>
               </div>
 
@@ -400,8 +479,8 @@
       </main>
 
       <footer class="app-footer">
-        <div>Grand Hotel HK Front Desk PMS &bull; Connected to live MySQL (hotel_hk)</div>
-        <div>Every critical booking or status operation requires human confirmation</div>
+        <div>Grand Hotel HK Front Desk PMS &bull; Live MySQL (hotel_hk)</div>
+        <div>Critical booking and status changes require human confirmation</div>
       </footer>
     </div>
 
@@ -410,7 +489,7 @@
       <div class="drawer-header">
         <div>
           <h2 class="drawer-title">Receptionist Assistant</h2>
-          <p class="drawer-subtitle">Ask questions or command bookings (with human confirmation)</p>
+          <p class="drawer-subtitle" id="drawer-role-subtitle">Private session for Receptionist</p>
         </div>
         <button type="button" class="btn btn-icon-only" id="close-drawer-btn" aria-label="Close assistant drawer">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -443,7 +522,7 @@
           type="text"
           id="chat-input-field"
           class="control-input chat-input"
-          placeholder="Ask for available rooms or say 'Book Room 101...'"
+          placeholder="Ask for room types or say 'Book a Deluxe room...'"
           autocomplete="off"
         />
         <button type="button" class="btn btn-primary" id="chat-send-btn">Send</button>
@@ -451,7 +530,7 @@
     </aside>
   </div>
 
-  <!-- Accessible Human Confirmation Dialog Modal -->
+  <!-- Accessible Confirmation Dialog Modal -->
   <div
     class="modal-backdrop"
     id="confirm-modal-backdrop"
@@ -472,6 +551,6 @@
 
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=20261215d"></script>
+  <script type="module" src="js/app.js?v=20261228d"></script>
 </body>
 </html>

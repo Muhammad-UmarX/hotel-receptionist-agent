@@ -54,7 +54,30 @@ checkpoints.db
 checkpoints.db-shm
 checkpoints.db-wal
 
-# ── Temporary files ────────────────────────────────────────────────────────────
+# ── Temporary & heavy files (prevent slow/rejected GitHub pushes) ───────────
 *.tmp
 *.temp
 prompt_content.txt
+.ruff_cache/
+.agents/
+
+# Docker exports & archives (>100MB breaks GitHub push)
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+
+# Screen recordings & large media (upload to Google Classroom, not GitHub)
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+
+# Office documents, slide decks, PDFs & submission bundles (submit on Classroom)
+*.docx
+*.pptx
+*.pdf
+Reference UI/
+Submission/
+logs/
