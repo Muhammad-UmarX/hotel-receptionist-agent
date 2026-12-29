@@ -80,4 +80,15 @@ prompt_content.txt
 *.pdf
 Reference UI/
 Submission/
+M.Umar Saeed - BS AI - Group B/
 logs/
+!logs/.gitkeep
+
+# Internal planning notes & legacy prototype code
+To do.txt
+ARCHITECTURE_AND_WORKFLOWS.md
+AUDIT_AND_FEATURE_STATUS.md
+DESIGN.md
+agent/
+scripts/create_slice_docs.py
+scripts/verify_system_holistic.py
