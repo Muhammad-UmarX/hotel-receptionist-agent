@@ -1,7 +1,7 @@
 // Renders monochromatic KPI cards, analytics bar & donut charts, calendar, live activity, rooms grid, and bookings table.
 
-import { api } from '../api.js?v=20261228d';
-import { store } from '../state.js?v=20261228d';
+import { api } from '../api.js?v=20261229a';
+import { store } from '../state.js?v=20261229a';
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',

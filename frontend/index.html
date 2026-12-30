@@ -12,9 +12,9 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="css/variables.css?v=20261228d" />
-  <link rel="stylesheet" href="css/layout.css?v=20261228d" />
-  <link rel="stylesheet" href="css/components.css?v=20261228d" />
+  <link rel="stylesheet" href="css/variables.css?v=20261229a" />
+  <link rel="stylesheet" href="css/layout.css?v=20261229a" />
+  <link rel="stylesheet" href="css/components.css?v=20261229a" />
 </head>
 <body>
   <div class="app-shell">
@@ -499,6 +499,37 @@
         </button>
       </div>
 
+      <div class="voice-toolbar" role="region" aria-label="Voice controls">
+        <button
+          type="button"
+          class="btn btn-compact voice-toggle-btn active"
+          id="voice-autospeak-btn"
+          aria-pressed="true"
+          title="Automatically read assistant replies aloud with Kokoro-82M"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <span id="voice-autospeak-label">Auto-Speak: On</span>
+        </button>
+
+        <label for="voice-select" class="sr-only">Assistant Voice</label>
+        <select id="voice-select" class="control-select voice-select" aria-label="Assistant voice">
+          <option value="af_heart">Heart (US Female)</option>
+          <option value="af_bella">Bella (US Female)</option>
+          <option value="af_sarah">Sarah (US Female)</option>
+          <option value="am_michael">Michael (US Male)</option>
+          <option value="bf_emma">Emma (UK Female)</option>
+          <option value="bm_george">George (UK Male)</option>
+        </select>
+
+        <button type="button" class="btn btn-compact" id="voice-stop-btn" hidden>
+          Stop Audio
+        </button>
+      </div>
+
       <div class="quick-prompts" role="group" aria-label="Suggested prompts">
         <button type="button" class="prompt-chip" data-prompt="List available Deluxe rooms from 2026-12-01 to 2026-12-03 for 2 guests">
           List available Deluxe rooms
@@ -516,13 +547,30 @@
 
       <div class="chat-messages" id="chat-messages-container" aria-live="polite"></div>
 
+      <div class="voice-status-bar" id="voice-status-bar" aria-live="polite" hidden></div>
+
       <div class="chat-input-bar">
+        <button
+          type="button"
+          class="btn btn-icon-only voice-mic-btn"
+          id="voice-mic-btn"
+          aria-label="Start voice recording"
+          aria-pressed="false"
+          title="Speak to Receptionist Assistant (Local Whisper STT)"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+            <line x1="12" y1="19" x2="12" y2="23" />
+            <line x1="8" y1="23" x2="16" y2="23" />
+          </svg>
+        </button>
         <label for="chat-input-field" class="sr-only">Message to Receptionist Assistant</label>
         <input
           type="text"
           id="chat-input-field"
           class="control-input chat-input"
-          placeholder="Ask for room types or say 'Book a Deluxe room...'"
+          placeholder="Speak or type (e.g. 'Book a Deluxe room')..."
           autocomplete="off"
         />
         <button type="button" class="btn btn-primary" id="chat-send-btn">Send</button>
@@ -551,6 +599,6 @@
 
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=20261228d"></script>
+  <script type="module" src="js/app.js?v=20261229a"></script>
 </body>
 </html>

@@ -150,6 +150,48 @@ class ApiService {
       }),
     });
   }
+
+  async getVoiceStatus() {
+    return this.request('/api/v1/voice/status');
+  }
+
+  async transcribeAudio(audioBlob, filename = 'recording.webm') {
+    const formData = new FormData();
+    formData.append('file', audioBlob, filename);
+    const headers = {};
+    if (this.token) {
+      headers['Authorization'] = `Bearer ${this.token}`;
+    }
+    const response = await fetch(`${this.baseUrl}/api/v1/voice/transcribe`, {
+      method: 'POST',
+      headers,
+      body: formData,
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error?.message || data.detail || `Transcription failed (${response.status})`);
+    }
+    return data.data !== undefined ? data.data : data;
+  }
+
+  async synthesizeSpeech(text, voice = null, speed = 1.0) {
+    const response = await fetch(`${this.baseUrl}/api/v1/voice/synthesize`, {
+      method: 'POST',
+      headers: this.getHeaders(),
+      body: JSON.stringify({ text, voice, speed }),
+    });
+    if (!response.ok) {
+      let msg = `Speech synthesis failed (${response.status})`;
+      try {
+        const errData = await response.json();
+        msg = errData.error?.message || errData.detail || msg;
+      } catch (_) {
+        // ignore JSON parse failure on binary error
+      }
+      throw new Error(msg);
+    }
+    return response.blob();
+  }
 }
 
 export const api = new ApiService();

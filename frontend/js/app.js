@@ -1,9 +1,9 @@
 // Main PMS controller wiring navigation, calendar controls, theme toggle, modals, and data sync.
 
-import { api } from './api.js?v=20261228d';
-import { store } from './state.js?v=20261228d';
-import { PmsRenderer } from './components/pms.js?v=20261228d';
-import { ChatComponent } from './components/chat.js?v=20261228d';
+import { api } from './api.js?v=20261229a';
+import { store } from './state.js?v=20261229a';
+import { PmsRenderer } from './components/pms.js?v=20261229a';
+import { ChatComponent } from './components/chat.js?v=20261229a';
 
 function toLocalIsoDate(d) {
   const y = d.getFullYear();

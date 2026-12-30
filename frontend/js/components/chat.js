@@ -1,7 +1,7 @@
 // Interactive Receptionist Assistant chat drawer with human-in-the-loop confirmation.
 
-import { api } from '../api.js?v=20261228d';
-import { store } from '../state.js?v=20261228d';
+import { api } from '../api.js?v=20261229a';
+import { store } from '../state.js?v=20261229a';
 
 const CRITICAL_COMMAND_PATTERN = /\b(book|reserve|cancel|check[\s-]?in|check[\s-]?out|change\s+status|update\s+status|mark\s+room)\b/i;
 const READ_ONLY_QUERY_PATTERN = /\b(list|what|which|show|check\s+availab|are\s+there|tell\s+me|how\s+much|policy|policies|hours|wifi|wi-fi)\b/i;
@@ -20,9 +20,25 @@ export class ChatComponent {
     this.container = document.getElementById('chat-messages-container');
     this.input = document.getElementById('chat-input-field');
     this.sendBtn = document.getElementById('chat-send-btn');
+    this.micBtn = document.getElementById('voice-mic-btn');
+    this.autoSpeakBtn = document.getElementById('voice-autospeak-btn');
+    this.autoSpeakLabel = document.getElementById('voice-autospeak-label');
+    this.voiceSelect = document.getElementById('voice-select');
+    this.stopAudioBtn = document.getElementById('voice-stop-btn');
+    this.voiceStatusBar = document.getElementById('voice-status-bar');
+
     this.isSending = false;
+    this.isRecording = false;
+    this.mediaRecorder = null;
+    this.audioChunks = [];
+    this.mediaStream = null;
+    this.currentAudio = null;
+    this.currentAudioUrl = null;
+    this.autoSpeak = localStorage.getItem('pms_voice_autospeak') !== 'false';
+    this.selectedVoice = localStorage.getItem('pms_voice_id') || 'af_heart';
 
     this.initEventListeners();
+    this.initVoiceControls();
   }
 
   initEventListeners() {
@@ -61,12 +77,17 @@ export class ChatComponent {
                </div>`
             : '';
 
+        const speakBtnHtml = !isUser
+          ? `<button type="button" class="speak-msg-btn" data-msg-id="${this.escapeHtml(msg.id)}" aria-label="Play message aloud">Listen</button>`
+          : '';
+
         return `
           <div class="chat-bubble ${bubbleClass}">
             <div class="bubble-text">${this.formatText(msg.text)}</div>
             ${toolsHtml}
-            <div class="bubble-meta" style="justify-content: ${isUser ? 'flex-end' : 'flex-start'};">
+            <div class="bubble-meta" style="justify-content: ${isUser ? 'flex-end' : 'space-between'}; align-items: center;">
               <span>${this.escapeHtml(msg.timestamp || '')}</span>
+              ${speakBtnHtml}
             </div>
           </div>
         `;
@@ -77,6 +98,15 @@ export class ChatComponent {
 
     this.container.innerHTML = html + approvalHtml;
     this.scrollToBottom();
+
+    this.container.querySelectorAll('.speak-msg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetMsg = messages.find((m) => String(m.id) === String(btn.dataset.msgId));
+        if (targetMsg && targetMsg.text) {
+          this.speakText(targetMsg.text);
+        }
+      });
+    });
 
     if (pendingApproval) {
       this.attachApprovalHandlers(pendingApproval);
@@ -147,11 +177,15 @@ export class ChatComponent {
 
       const res = await api.submitApproval(threadId, approvalId, decision);
 
+      const replyText = res.reply || `Decision recorded: ${decision}`;
       store.addChatMessage({
         sender: 'agent',
-        text: res.reply || `Decision recorded: ${decision}`,
+        text: replyText,
         toolsCalled: res.tools_called || [],
       });
+      if (this.autoSpeak && replyText) {
+        this.speakText(replyText);
+      }
 
       this.app.showToast(
         decision === 'APPROVE'
@@ -214,6 +248,10 @@ export class ChatComponent {
         toolsCalled: response.tools_called || [],
       });
 
+      if (this.autoSpeak && response.reply) {
+        this.speakText(response.reply);
+      }
+
       if (response.pending_approval) {
         store.setPendingApproval(response.pending_approval);
         this.app.showToast('Critical operation paused for human confirmation.', 'info');
@@ -268,6 +306,206 @@ export class ChatComponent {
   scrollToBottom() {
     if (this.container) {
       this.container.scrollTop = this.container.scrollHeight;
+    }
+  }
+
+  // ── Local Voice (Whisper STT + Kokoro-82M TTS) ────────────────────────────
+
+  initVoiceControls() {
+    this.syncAutoSpeakUi();
+
+    if (this.voiceSelect) {
+      this.voiceSelect.value = this.selectedVoice;
+      this.voiceSelect.addEventListener('change', (e) => {
+        this.selectedVoice = e.target.value;
+        localStorage.setItem('pms_voice_id', this.selectedVoice);
+      });
+    }
+
+    this.autoSpeakBtn?.addEventListener('click', () => {
+      this.autoSpeak = !this.autoSpeak;
+      localStorage.setItem('pms_voice_autospeak', this.autoSpeak ? 'true' : 'false');
+      this.syncAutoSpeakUi();
+      if (!this.autoSpeak) {
+        this.stopSpeaking();
+      }
+    });
+
+    this.stopAudioBtn?.addEventListener('click', () => {
+      this.stopSpeaking();
+    });
+
+    this.micBtn?.addEventListener('click', () => {
+      if (this.isRecording) {
+        this.stopRecording();
+      } else {
+        this.startRecording();
+      }
+    });
+  }
+
+  syncAutoSpeakUi() {
+    if (!this.autoSpeakBtn) return;
+    this.autoSpeakBtn.classList.toggle('active', this.autoSpeak);
+    this.autoSpeakBtn.setAttribute('aria-pressed', this.autoSpeak ? 'true' : 'false');
+    if (this.autoSpeakLabel) {
+      this.autoSpeakLabel.textContent = this.autoSpeak ? 'Auto-Speak: On' : 'Auto-Speak: Off';
+    }
+  }
+
+  setVoiceStatus(message = null) {
+    if (!this.voiceStatusBar) return;
+    if (!message) {
+      this.voiceStatusBar.textContent = '';
+      this.voiceStatusBar.hidden = true;
+    } else {
+      this.voiceStatusBar.textContent = message;
+      this.voiceStatusBar.hidden = false;
+    }
+  }
+
+  async startRecording() {
+    if (this.isSending) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      this.app.showToast('Microphone access is not supported in this browser.', 'error');
+      return;
+    }
+
+    this.stopSpeaking();
+
+    try {
+      this.mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : MediaRecorder.isTypeSupported('audio/webm')
+          ? 'audio/webm'
+          : '';
+
+      this.audioChunks = [];
+      this.mediaRecorder = mimeType
+        ? new MediaRecorder(this.mediaStream, { mimeType })
+        : new MediaRecorder(this.mediaStream);
+
+      this.mediaRecorder.ondataavailable = (event) => {
+        if (event.data && event.data.size > 0) {
+          this.audioChunks.push(event.data);
+        }
+      };
+
+      this.mediaRecorder.onstop = async () => {
+        const blobType = this.mediaRecorder?.mimeType || 'audio/webm';
+        const audioBlob = new Blob(this.audioChunks, { type: blobType });
+        this.cleanupMediaStream();
+        await this.transcribeAndSend(audioBlob, blobType);
+      };
+
+      this.mediaRecorder.start();
+      this.isRecording = true;
+      this.micBtn?.classList.add('recording');
+      this.micBtn?.setAttribute('aria-pressed', 'true');
+      this.micBtn?.setAttribute('aria-label', 'Stop voice recording');
+      this.setVoiceStatus('Listening... click the microphone button again to send.');
+    } catch (err) {
+      this.cleanupMediaStream();
+      this.app.showToast(`Microphone error: ${err.message || 'Permission denied'}`, 'error');
+    }
+  }
+
+  stopRecording() {
+    if (!this.isRecording || !this.mediaRecorder) return;
+    this.isRecording = false;
+    this.micBtn?.classList.remove('recording');
+    this.micBtn?.setAttribute('aria-pressed', 'false');
+    this.micBtn?.setAttribute('aria-label', 'Start voice recording');
+    this.setVoiceStatus('Transcribing speech with local Whisper...');
+    try {
+      this.mediaRecorder.stop();
+    } catch (_) {
+      this.cleanupMediaStream();
+      this.setVoiceStatus(null);
+    }
+  }
+
+  cleanupMediaStream() {
+    if (this.mediaStream) {
+      this.mediaStream.getTracks().forEach((track) => track.stop());
+      this.mediaStream = null;
+    }
+  }
+
+  async transcribeAndSend(audioBlob, mimeType) {
+    if (!audioBlob || audioBlob.size < 200) {
+      this.setVoiceStatus(null);
+      this.app.showToast('Recording was too short. Please try speaking again.', 'info');
+      return;
+    }
+
+    try {
+      if (this.micBtn) this.micBtn.disabled = true;
+      const ext = mimeType.includes('ogg') ? 'ogg' : mimeType.includes('mp4') ? 'm4a' : 'webm';
+      const result = await api.transcribeAudio(audioBlob, `voice.${ext}`);
+      const transcript = (result?.text || '').trim();
+
+      this.setVoiceStatus(null);
+
+      if (!transcript) {
+        this.app.showToast('No speech detected. Please speak clearly and try again.', 'info');
+        return;
+      }
+
+      await this.handleSendMessage(transcript);
+    } catch (err) {
+      this.setVoiceStatus(null);
+      this.app.showToast(err.message || 'Speech transcription failed.', 'error');
+    } finally {
+      if (this.micBtn) this.micBtn.disabled = false;
+    }
+  }
+
+  async speakText(text) {
+    if (!text || !text.trim()) return;
+    this.stopSpeaking();
+
+    try {
+      this.setVoiceStatus('Synthesizing voice with Kokoro-82M...');
+      const wavBlob = await api.synthesizeSpeech(text, this.selectedVoice, 1.0);
+      this.currentAudioUrl = URL.createObjectURL(wavBlob);
+      this.currentAudio = new Audio(this.currentAudioUrl);
+
+      if (this.stopAudioBtn) this.stopAudioBtn.hidden = false;
+      this.setVoiceStatus('Speaking...');
+
+      this.currentAudio.onended = () => {
+        this.stopSpeaking();
+      };
+      this.currentAudio.onerror = () => {
+        this.stopSpeaking();
+      };
+
+      await this.currentAudio.play();
+    } catch (err) {
+      this.stopSpeaking();
+      this.app.showToast(`Voice playback error: ${err.message}`, 'error');
+    }
+  }
+
+  stopSpeaking() {
+    if (this.currentAudio) {
+      try {
+        this.currentAudio.pause();
+        this.currentAudio.currentTime = 0;
+      } catch (_) {
+        // ignore pause errors
+      }
+      this.currentAudio = null;
+    }
+    if (this.currentAudioUrl) {
+      URL.revokeObjectURL(this.currentAudioUrl);
+      this.currentAudioUrl = null;
+    }
+    if (this.stopAudioBtn) this.stopAudioBtn.hidden = true;
+    if (!this.isRecording) {
+      this.setVoiceStatus(null);
     }
   }
 }

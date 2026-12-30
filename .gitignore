@@ -66,6 +66,7 @@ prompt_content.txt
 *.tar.gz
 *.tgz
 *.zip
+models/
 
 # Screen recordings & large media (upload to Google Classroom, not GitHub)
 *.mp4

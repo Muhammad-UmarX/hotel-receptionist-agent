@@ -40,6 +40,7 @@ services:
     volumes:
       - app_logs:/app/logs
       - app_data:/app/data
+      - ./models:/app/models
 
 volumes:
   mysql_data:

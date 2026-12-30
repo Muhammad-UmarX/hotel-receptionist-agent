@@ -110,6 +110,17 @@ class Settings(BaseSettings):
     checkpointer_type: Literal["memory", "sqlite"] = Field(default="memory")
     sqlite_checkpoint_db: str = Field(default="checkpoints.db")
 
+    # ── Voice (Local Whisper STT + Kokoro-82M TTS) ─────────────────────────────
+    voice_enabled: bool = Field(default=True)
+    whisper_model_size: str = Field(default="base.en")
+    whisper_device: str = Field(default="cpu")
+    whisper_compute_type: str = Field(default="int8")
+    whisper_model_dir: str = Field(default="models/whisper")
+    kokoro_model_path: str = Field(default="models/kokoro/kokoro-v1.0.onnx")
+    kokoro_voices_path: str = Field(default="models/kokoro/voices-v1.0.bin")
+    kokoro_default_voice: str = Field(default="af_heart")
+    kokoro_speed: float = Field(default=1.0)
+
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"
